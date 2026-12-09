@@ -3,8 +3,9 @@
 
    Payment and delivery are handled by the private MNM shop
    Worker on Cloudflare together with Razorpay. This file holds no
-   secrets and does not set the price: the Worker always
-   charges ₹250.
+   secrets and does not set the price: the Worker charges ₹250,
+   or ₹150 with a valid coupon (it checks the code itself).
+   The PDF can be downloaded once per payment.
 
    SHOP_API = the Worker's public URL. Leave empty to show
    "Coming Soon" instead of the checkout form.
@@ -39,6 +40,13 @@
     const submitLabel = submitButton.innerHTML;
     const recoverButton = recoverForm.querySelector("button[type=submit]");
     const recoverLabel = recoverButton.innerHTML;
+
+    const couponInput = $("couponInput");
+    const couponApply = $("couponApply");
+    const couponMessage = $("couponMessage");
+    let appliedCoupon = "";
+
+    const rupees = (paise) => "\u20B9" + Math.round(paise / 100);
 
 
     /* ---------- helpers ---------- */
@@ -84,11 +92,28 @@
         return data;
     }
 
+    function showPrice(amount) {
+        const discounted = amount < 25000;
+        $("checkoutOldPrice").hidden = !discounted;
+        $("checkoutOldPrice").textContent = rupees(25000);
+        $("checkoutPrice").textContent = rupees(amount);
+        $("payAmount").textContent = rupees(amount);
+    }
+
     function showDownload(result, paymentId) {
-        $("downloadLink").href = result.downloadUrl;
+        const token = new URL(result.downloadUrl).searchParams.get("t");
+        const downloadForm = $("downloadForm");
+        downloadForm.action = SHOP_API + "/download";
+        $("downloadToken").value = token;
+        $("downloadButton").disabled = false;
+        downloadForm.onsubmit = () => {
+            say($("downloadExpiry"),
+                "Your download has started. Save the PDF on your device: this link " +
+                "will not work again after 2 minutes.", "ok");
+        };
         const expires = new Date(result.expiresAt);
         $("downloadExpiry").textContent =
-            `This link is valid for ${result.validDays} days, until ` +
+            "If you do not download now, this link stays valid until " +
             expires.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) + ".";
         $("paymentIdText").textContent = paymentId;
         form.hidden = true;
@@ -98,6 +123,52 @@
 
     const emailOk = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
     const phoneOk = (value) => /^(?:\+?91|0)?[6-9]\d{9}$/.test(value.replace(/[\s\-()]/g, ""));
+
+
+    /* ---------- coupon ---------- */
+
+    async function applyCoupon() {
+        const code = (couponInput.value || "").trim().toUpperCase();
+        if (!code) {
+            appliedCoupon = "";
+            showPrice(25000);
+            say(couponMessage, "");
+            return true;
+        }
+        couponApply.disabled = true;
+        try {
+            const result = await api("/api/coupon", { code });
+            appliedCoupon = result.code;
+            couponInput.value = result.code;
+            showPrice(result.amount);
+            say(couponMessage, `Coupon ${result.code} applied: ${rupees(result.discount)} off.`, "ok");
+            return true;
+        } catch (error) {
+            appliedCoupon = "";
+            showPrice(25000);
+            say(couponMessage, error.network
+                ? "Could not connect. Please check your internet and try again."
+                : error.message, "error");
+            return false;
+        } finally {
+            couponApply.disabled = false;
+        }
+    }
+
+    couponApply.addEventListener("click", applyCoupon);
+    couponInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            applyCoupon();
+        }
+    });
+    couponInput.addEventListener("input", () => {
+        if (appliedCoupon && couponInput.value.trim().toUpperCase() !== appliedCoupon) {
+            appliedCoupon = "";
+            showPrice(25000);
+            say(couponMessage, "Press Apply to use this coupon.", "warning");
+        }
+    });
 
 
     /* ---------- checkout ---------- */
@@ -125,6 +196,13 @@
             form.phone.focus();
             return;
         }
+        const typedCoupon = (couponInput.value || "").trim().toUpperCase();
+        if (typedCoupon !== appliedCoupon && !(await applyCoupon())) {
+            couponInput.focus();
+            return;
+        }
+        data.coupon = appliedCoupon;
+
         if (typeof window.Razorpay !== "function") {
             say(message, "The payment window could not load. Check your internet connection and refresh the page.", "error");
             return;
@@ -136,6 +214,7 @@
         let order;
         try {
             order = await api("/api/order", data);
+            showPrice(order.amount);
         } catch (error) {
             busy(submitButton, false, submitLabel);
             say(message, error.network

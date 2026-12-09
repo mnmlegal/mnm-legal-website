@@ -806,6 +806,25 @@
     .checkout-success p { margin: 0; }
     .checkout-closed { text-align: center; }
     .form-message.is-warning { color: #84632f; }
+    .coupon-field { display: grid; gap: 6px; }
+    .coupon-field label { font-weight: 600; }
+    .coupon-row { display: flex; gap: 10px; }
+    .coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+    .btn-coupon {
+        border: 1px solid var(--navy, #101d30);
+        background: #fff;
+        color: var(--navy, #101d30);
+        border-radius: 6px;
+        padding: 0 18px;
+        font: 600 15px var(--body, "DM Sans", Arial, sans-serif);
+        cursor: pointer;
+    }
+    .btn-coupon:disabled { opacity: .6; cursor: wait; }
+    .checkout-total { font-size: 18px; margin: 4px 0; display: flex; gap: 10px; align-items: baseline; }
+    .checkout-total .book-mrp { font-size: 16px; }
+    .checkout-total strong { font-size: 24px; color: var(--navy, #101d30); }
+    #downloadForm { margin: 0; }
+    .download-warning { background: #fbf6ea; border-radius: 6px; padding: 10px 12px; }
     .form-help a { color: var(--gold-dark, #84632f); }
     .success-icon { font-size: 52px; color: #1d6b3a; text-align: center; }
 
@@ -958,8 +977,8 @@
                  BOOK CARD
                  Checkout runs through the MNM shop Worker (Cloudflare)
                  and Razorpay. The Worker URL is set in /shop.js.
-                 The price CHARGED (₹250) is fixed inside the Worker;
-                 the price shown here is for display only.
+                 The price CHARGED (₹250, or ₹150 with coupon MNM100) is
+                 fixed inside the Worker; prices shown here are display only.
             ========================================== -->
 
             <article class="book-card" data-book-id="beyond-the-black-coat">
@@ -1065,9 +1084,25 @@
                                    placeholder="10-digit mobile" required>
                         </label>
 
+                        <div class="coupon-field">
+                            <label for="couponInput">Coupon code (optional)</label>
+                            <div class="coupon-row">
+                                <input type="text" id="couponInput" name="coupon"
+                                       maxlength="30" autocomplete="off"
+                                       autocapitalize="characters" spellcheck="false">
+                                <button type="button" class="btn-coupon" id="couponApply">Apply</button>
+                            </div>
+                            <p class="form-message" id="couponMessage" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <p class="checkout-total">
+                            Total: <span id="checkoutOldPrice" class="book-mrp" hidden></span>
+                            <strong id="checkoutPrice">&#8377;250</strong>
+                        </p>
+
                         <button type="submit" class="btn-buy btn-wide">
                             <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                            Pay &#8377;250 securely
+                            Pay <span id="payAmount">&#8377;250</span> securely
                         </button>
 
                         <p class="form-help">
@@ -1087,16 +1122,22 @@
                         <div class="success-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                         <h3>Payment verified</h3>
                         <p>Thank you! Your e-book is ready.</p>
-                        <a class="btn-buy btn-wide" id="downloadLink" href="#" rel="nofollow noopener">
-                            <i class="fa-solid fa-download" aria-hidden="true"></i>
-                            Download PDF
-                        </a>
+                        <form id="downloadForm" method="post" action="#">
+                            <input type="hidden" name="t" id="downloadToken">
+                            <button type="submit" class="btn-buy btn-wide" id="downloadButton">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                                Download PDF
+                            </button>
+                        </form>
+                        <p class="form-help download-warning">
+                            <strong>One-time download:</strong> the PDF can be downloaded only once.
+                            Press the button once, wait for the file to finish, and save it on your
+                            device. If the download breaks, you can retry within 2 minutes.
+                        </p>
                         <p class="form-help" id="downloadExpiry"></p>
                         <p class="form-help">
-                            Please keep this link private. Anyone with the link can download
-                            the file until it expires. Your payment ID is
-                            <code id="paymentIdText"></code>: save it to get a new link later
-                            from &ldquo;Already paid?&rdquo; below.
+                            Your payment ID is <code id="paymentIdText"></code>. Until you download,
+                            you can get the link again from &ldquo;Already paid?&rdquo; below.
                         </p>
                     </div>
 
@@ -1133,8 +1174,9 @@
             </details>
 
             <p class="shop-note">
-                This is a digital product. After payment is verified you get a download link
-                valid for 7 days. Once the link has been issued, the purchase cannot be
+                This is a digital product. After payment is verified you get a
+                <strong>one-time download</strong> link valid for 7 days: the PDF can be
+                downloaded only once. Once the link has been issued, the purchase cannot be
                 cancelled or refunded. For any problem with your payment or
                 download, write to
                 <a href="mailto:mnmlegal.in@gmail.com">mnmlegal.in@gmail.com</a>

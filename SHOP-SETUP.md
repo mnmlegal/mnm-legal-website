@@ -3,11 +3,11 @@
 ## How it works
 - **Website (this repo, public, Vercel):** `shop.html` and `shop.js` hold the form and Razorpay Checkout. There are **no secrets and no PDF** here.
 - **Checkout service (private repo `mnmlegal/mnm-book-shop-worker`, Cloudflare Workers Free):**
-  - creates a Razorpay order for a fixed **₹250**;
+  - creates a Razorpay order for a fixed **₹250**, or **₹150** with coupon **MNM100** (coupons live in `COUPONS` in the Worker's `src/index.js`);
   - verifies the payment with Razorpay;
-  - issues a download link valid for **7 days**.
+  - issues a **one-time** download link valid for **7 days**.
 - **The PDF** lives only in that private repo, as a Worker Static Asset. Without a valid link, direct requests are blocked.
-- **Link limits:** a link has no download counter. Anyone who has it can use it until it expires.
+- **Link limits:** each payment allows **one** download (a retry within 2 minutes is allowed for a broken download). The download is recorded in the free Cloudflare D1 database `mnm-book-shop-downloads` (payment ID + time only). Once used, neither the link nor "Already paid?" gives the PDF again.
 - **Costs:** Razorpay's normal per-transaction fees apply. Cloudflare and Vercel stay on their free plans.
 
 ## Turning the shop on
