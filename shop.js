@@ -37,7 +37,7 @@
     recoverBox.hidden = false;
 
     const submitButton = form.querySelector("button[type=submit]");
-    const submitLabel = submitButton.innerHTML;
+    let submitLabel = submitButton.innerHTML;
     const recoverButton = recoverForm.querySelector("button[type=submit]");
     const recoverLabel = recoverButton.innerHTML;
 
@@ -97,7 +97,12 @@
         $("checkoutOldPrice").hidden = !discounted;
         $("checkoutOldPrice").textContent = rupees(25000);
         $("checkoutPrice").textContent = rupees(amount);
-        $("payAmount").textContent = rupees(amount);
+        // The pay button's text is swapped for a spinner while busy, so keep
+        // its label in submitLabel and only redraw it when the button is idle.
+        submitLabel = `<i class="fa-solid fa-lock" aria-hidden="true"></i> Pay ${rupees(amount)} securely`;
+        if (!submitButton.disabled) {
+            submitButton.innerHTML = submitLabel;
+        }
     }
 
     function showDownload(result, paymentId) {
