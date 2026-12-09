@@ -14,7 +14,7 @@
 
     "use strict";
 
-    const SHOP_API = "";
+    const SHOP_API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev";
 
     const $ = (id) => document.getElementById(id);
 
