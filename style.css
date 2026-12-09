@@ -2732,3 +2732,9 @@ footer a:hover,
    END OF STYLESHEET
    MNM LEGAL ASSOCIATES
 ========================================================== */
+
+/* Shop Now menu link */
+.nav-links a.shop-nav-link {
+    color: var(--gold, #c3a16b);
+    font-weight: 700;
+}
