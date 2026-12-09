@@ -1,34 +1,238 @@
 /* =========================================================
-   MNM LEGAL ASSOCIATES — SHOP
+   MNM LEGAL ASSOCIATES — SHOP CHECKOUT (browser side)
 
-   Each book card carries data-buy-url: the product page on
-   Instamojo / Cosmofeed. That platform takes the payment and
-   delivers the PDF to the buyer automatically.
+   Payment and delivery are handled by the private MNM shop
+   Worker on Cloudflare together with Razorpay. This file holds no
+   secrets and does not set the price: the Worker always
+   charges ₹250.
 
-   data-buy-url empty  -> button shows "Coming Soon" (disabled)
-   data-buy-url filled -> button shows "Buy Now" and opens it
+   SHOP_API = the Worker's public URL. Leave empty to show
+   "Coming Soon" instead of the checkout form.
    ========================================================= */
 
 (function () {
 
     "use strict";
 
-    document.querySelectorAll("[data-buy-url]").forEach((card) => {
+    const SHOP_API = "";
 
-        const url = (card.dataset.buyUrl || "").trim();
-        const button = card.querySelector("[data-buy]");
+    const $ = (id) => document.getElementById(id);
 
-        if (!button || !/^https:\/\//.test(url)) {
+    const closedBox = $("checkoutClosed");
+    const openBox = $("checkoutOpen");
+    const form = $("checkoutForm");
+    const message = $("checkoutMessage");
+    const success = $("checkoutSuccess");
+    const recoverBox = $("recoverBox");
+    const recoverForm = $("recoverForm");
+    const recoverMessage = $("recoverMessage");
+
+    if (!form || !/^https:\/\//.test(SHOP_API)) {
+        return;     // stays on "Coming Soon"
+    }
+
+    closedBox.hidden = true;
+    openBox.hidden = false;
+    recoverBox.hidden = false;
+
+    const submitButton = form.querySelector("button[type=submit]");
+    const submitLabel = submitButton.innerHTML;
+    const recoverButton = recoverForm.querySelector("button[type=submit]");
+    const recoverLabel = recoverButton.innerHTML;
+
+
+    /* ---------- helpers ---------- */
+
+    function say(box, textValue, kind) {
+        box.textContent = textValue || "";
+        box.classList.toggle("is-error", kind === "error");
+        box.classList.toggle("is-ok", kind === "ok");
+        box.classList.toggle("is-warning", kind === "warning");
+    }
+
+    function busy(button, isBusy, original, label) {
+        button.disabled = isBusy;
+        button.innerHTML = isBusy
+            ? `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${label}`
+            : original;
+    }
+
+    async function api(path, body) {
+        let response;
+        try {
+            response = await fetch(SHOP_API + path, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+        } catch (error) {
+            const networkError = new Error("network");
+            networkError.network = true;
+            throw networkError;
+        }
+        let data = {};
+        try {
+            data = await response.json();
+        } catch (error) {
+            data = {};
+        }
+        if (!response.ok) {
+            const apiError = new Error(data.error || "Something went wrong. Please try again.");
+            apiError.status = response.status;
+            throw apiError;
+        }
+        return data;
+    }
+
+    function showDownload(result, paymentId) {
+        $("downloadLink").href = result.downloadUrl;
+        const expires = new Date(result.expiresAt);
+        $("downloadExpiry").textContent =
+            `This link is valid for ${result.validDays} days, until ` +
+            expires.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) + ".";
+        $("paymentIdText").textContent = paymentId;
+        form.hidden = true;
+        success.hidden = false;
+        success.focus();
+    }
+
+    const emailOk = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    const phoneOk = (value) => /^(?:\+?91|0)?[6-9]\d{9}$/.test(value.replace(/[\s\-()]/g, ""));
+
+
+    /* ---------- checkout ---------- */
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const data = Object.fromEntries(new FormData(form));
+        data.name = (data.name || "").trim();
+        data.email = (data.email || "").trim();
+        data.phone = (data.phone || "").trim();
+
+        if (data.name.length < 2) {
+            say(message, "Please enter your full name.", "error");
+            form.name.focus();
+            return;
+        }
+        if (!emailOk(data.email)) {
+            say(message, "Please enter a valid email address.", "error");
+            form.email.focus();
+            return;
+        }
+        if (!phoneOk(data.phone)) {
+            say(message, "Please enter a valid 10-digit Indian mobile number.", "error");
+            form.phone.focus();
+            return;
+        }
+        if (typeof window.Razorpay !== "function") {
+            say(message, "The payment window could not load. Check your internet connection and refresh the page.", "error");
             return;
         }
 
-        button.disabled = false;
-        button.innerHTML =
-            '<i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Buy Now';
+        say(message, "");
+        busy(submitButton, true, submitLabel, "Starting payment…");
 
-        button.addEventListener("click", () => {
-            window.location.href = url;
+        let order;
+        try {
+            order = await api("/api/order", data);
+        } catch (error) {
+            busy(submitButton, false, submitLabel);
+            say(message, error.network
+                ? "Could not connect. Please check your internet and try again."
+                : error.message, "error");
+            return;
+        }
+
+        const checkout = new window.Razorpay({
+            key: order.keyId,
+            order_id: order.orderId,
+            amount: order.amount,
+            currency: order.currency,
+            name: "MNM Legal Associates",
+            description: order.title,
+            image: "https://mnmlegals.com/images/logo.png",
+            prefill: order.prefill,
+            theme: { color: "#101d30" },
+            modal: {
+                ondismiss: () => {
+                    busy(submitButton, false, submitLabel);
+                    say(message, "Payment window closed. No money was taken unless you completed the payment.", "warning");
+                }
+            },
+            handler: async (response) => {
+                busy(submitButton, true, submitLabel, "Verifying payment…");
+                say(message, "Payment received. Verifying with Razorpay, please wait…", "ok");
+
+                try {
+                    const result = await api("/api/verify", {
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    });
+                    busy(submitButton, false, submitLabel);
+                    say(message, "");
+                    showDownload(result, response.razorpay_payment_id);
+                } catch (error) {
+                    busy(submitButton, false, submitLabel);
+                    say(message,
+                        "We could not confirm your payment right now. " +
+                        "PLEASE DO NOT PAY AGAIN. Your payment ID is " +
+                        response.razorpay_payment_id + ". Wait a few minutes, then use " +
+                        "“Already paid? Recover download” below with this payment ID " +
+                        "and your email.",
+                        "error");
+                    recoverBox.open = true;
+                    recoverForm.paymentId.value = response.razorpay_payment_id;
+                    recoverForm.email.value = data.email;
+                }
+            }
         });
+
+        checkout.on("payment.failed", (response) => {
+            const reason = response && response.error && response.error.description;
+            say(message, "Payment failed" + (reason ? `: ${reason}` : ".") +
+                " No download link is issued for a failed payment. You can try again.", "error");
+        });
+
+        checkout.open();
+    });
+
+
+    /* ---------- recover ---------- */
+
+    recoverForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const paymentId = (recoverForm.paymentId.value || "").trim();
+        const email = (recoverForm.email.value || "").trim();
+
+        if (!/^pay_[A-Za-z0-9]+$/.test(paymentId)) {
+            say(recoverMessage, "The payment ID starts with pay_", "error");
+            recoverForm.paymentId.focus();
+            return;
+        }
+        if (!emailOk(email)) {
+            say(recoverMessage, "Please enter a valid email address.", "error");
+            recoverForm.email.focus();
+            return;
+        }
+
+        say(recoverMessage, "");
+        busy(recoverButton, true, recoverLabel, "Checking…");
+
+        try {
+            const result = await api("/api/recover", { paymentId, email });
+            say(recoverMessage, "Purchase found. Your download link is shown above.", "ok");
+            showDownload(result, paymentId);
+            $("checkout").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+            say(recoverMessage, error.network
+                ? "Could not connect. Please check your internet and try again."
+                : error.message, "error");
+        } finally {
+            busy(recoverButton, false, recoverLabel);
+        }
     });
 
 })();

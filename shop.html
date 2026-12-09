@@ -730,7 +730,7 @@
     }
     .btn-buy:hover { background: #d4b682; }
     .btn-buy:disabled { opacity: .6; cursor: wait; }
-    .btn-buy[data-buy]:disabled { cursor: not-allowed; }
+    .checkout-closed .btn-buy:disabled { cursor: not-allowed; }
     .btn-wide { width: 100%; }
 
     .recover-box {
@@ -780,35 +780,34 @@
     .form-message.is-error { color: #b3261e; }
     .form-message.is-ok { color: #1d6b3a; }
 
-    .shop-dialog {
-        width: min(460px, calc(100vw - 32px));
-        border: 0;
-        border-radius: 12px;
-        padding: 32px 28px 28px;
-        box-shadow: 0 20px 60px rgba(16, 29, 48, .35);
+    .checkout-box {
+        max-width: 960px;
+        margin: 28px auto 0;
+        background: #fff;
+        border: 1px solid var(--border, #e1ded6);
+        border-radius: 10px;
+        padding: 28px 32px;
     }
-    .shop-dialog::backdrop { background: rgba(16, 29, 48, .6); }
-    .shop-dialog h2 {
+    .checkout-title {
         font-family: var(--heading, Georgia, serif);
         color: var(--navy, #101d30);
-        margin: 0 0 6px;
+        font-size: 22px;
+        margin: 0 0 16px;
+    }
+    .checkout-form { max-width: 520px; }
+    .checkout-success { text-align: center; max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
+    .checkout-success[hidden] { display: none; }
+    .checkout-success h3 {
+        font-family: var(--heading, Georgia, serif);
+        color: var(--navy, #101d30);
+        margin: 0;
         font-size: 22px;
     }
-    .dialog-step { display: grid; gap: 14px; }
-    .dialog-step[hidden] { display: none; }
-    .dialog-close {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        background: none;
-        border: 0;
-        font-size: 20px;
-        color: var(--muted, #596576);
-        cursor: pointer;
-        padding: 6px;
-    }
+    .checkout-success p { margin: 0; }
+    .checkout-closed { text-align: center; }
+    .form-message.is-warning { color: #84632f; }
+    .form-help a { color: var(--gold-dark, #84632f); }
     .success-icon { font-size: 52px; color: #1d6b3a; text-align: center; }
-    [data-step="success"] { text-align: center; }
 
     .nav-links .shop-nav-link { color: var(--gold, #c3a16b) !important; font-weight: 700; }
 
@@ -836,6 +835,7 @@
     .book-cover { aspect-ratio: 576 / 900; }
 
     @media (max-width: 760px) {
+        .checkout-box { padding: 22px; }
         .book-card { grid-template-columns: 1fr; padding: 22px; gap: 24px; }
         .book-cover { max-width: 260px; margin: 0 auto; width: 100%; }
         .btn-buy { width: 100%; }
@@ -956,13 +956,13 @@
 
             <!-- =========================================
                  BOOK CARD
-                 BUY LINK: paste the Instamojo / Cosmofeed product
-                 link between the quotes of data-buy-url below.
-                 Empty = button shows "Coming Soon".
+                 Checkout runs through the MNM shop Worker (Cloudflare)
+                 and Razorpay. The Worker URL is set in /shop.js.
+                 The price CHARGED (₹250) is fixed inside the Worker;
+                 the price shown here is for display only.
             ========================================== -->
 
-            <article class="book-card" data-book-id="beyond-the-black-coat"
-                     data-buy-url="">
+            <article class="book-card" data-book-id="beyond-the-black-coat">
 
                 <div class="book-cover">
                     <img src="/images/book-cover.jpg"
@@ -1020,21 +1020,122 @@
                             <span class="book-price">&#8377;250</span>
                             <span class="book-discount">50% OFF</span>
                         </div>
-                        <!-- Shows "Coming Soon" until data-buy-url is filled in. -->
-                        <button type="button" class="btn-buy" data-buy disabled>
-                            <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                            जल्द उपलब्ध (Coming Soon)
-                        </button>
                     </div>
 
                 </div>
 
             </article>
 
+            <!-- =========================================
+                 CHECKOUT
+            ========================================== -->
+
+            <section class="checkout-box" id="checkout" aria-labelledby="checkoutHeading">
+
+                <!-- Shown while the shop is not configured / unreachable -->
+                <div class="checkout-closed" id="checkoutClosed">
+                    <button type="button" class="btn-buy" disabled>
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                        जल्द उपलब्ध (Coming Soon)
+                    </button>
+                </div>
+
+                <div id="checkoutOpen" hidden>
+
+                    <h2 id="checkoutHeading" class="checkout-title">Buy the e-book</h2>
+
+                    <form id="checkoutForm" class="shop-form checkout-form" novalidate>
+
+                        <label>
+                            Full name
+                            <input type="text" name="name" autocomplete="name"
+                                   maxlength="80" required>
+                        </label>
+
+                        <label>
+                            Email
+                            <input type="email" name="email" autocomplete="email"
+                                   maxlength="120" required>
+                        </label>
+
+                        <label>
+                            Mobile number (India)
+                            <input type="tel" name="phone" autocomplete="tel"
+                                   inputmode="numeric" maxlength="14"
+                                   placeholder="10-digit mobile" required>
+                        </label>
+
+                        <button type="submit" class="btn-buy btn-wide">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                            Pay &#8377;250 securely
+                        </button>
+
+                        <p class="form-help">
+                            Payment is processed by Razorpay (UPI, cards, net banking).
+                            Your name, email and mobile number are shared with Razorpay
+                            and our checkout service on Cloudflare to process the
+                            payment and deliver the e-book.
+                            See our <a href="/privacy.html#shop">Privacy Policy</a>.
+                        </p>
+
+                        <p class="form-message" id="checkoutMessage" role="status" aria-live="polite"></p>
+
+                    </form>
+
+                    <!-- Shown only after the server has verified the payment -->
+                    <div class="checkout-success" id="checkoutSuccess" hidden tabindex="-1">
+                        <div class="success-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                        <h3>Payment verified</h3>
+                        <p>Thank you! Your e-book is ready.</p>
+                        <a class="btn-buy btn-wide" id="downloadLink" href="#" rel="nofollow noopener">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            Download PDF
+                        </a>
+                        <p class="form-help" id="downloadExpiry"></p>
+                        <p class="form-help">
+                            Please keep this link private. Anyone with the link can download
+                            the file until it expires. Your payment ID is
+                            <code id="paymentIdText"></code>: save it to get a new link later
+                            from &ldquo;Already paid?&rdquo; below.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ALREADY PAID -->
+
+            <details class="recover-box" id="recoverBox" hidden>
+                <summary>
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    Already paid? Recover download
+                </summary>
+
+                <form id="recoverForm" class="shop-form" novalidate>
+                    <p class="form-help">
+                        Enter the Razorpay payment ID (starts with <code>pay_</code>; it is in
+                        the payment confirmation from Razorpay) and the email you used while buying.
+                    </p>
+                    <label>
+                        Payment ID
+                        <input type="text" name="paymentId" placeholder="pay_XXXXXXXXXXXXXX"
+                               autocomplete="off" maxlength="40" required>
+                    </label>
+                    <label>
+                        Email
+                        <input type="email" name="email" autocomplete="email"
+                               maxlength="120" required>
+                    </label>
+                    <button type="submit" class="btn-buy">Get download link</button>
+                    <p class="form-message" id="recoverMessage" role="status" aria-live="polite"></p>
+                </form>
+            </details>
 
             <p class="shop-note">
-                This is a digital product. Once the e-book has been delivered, the purchase
-                cannot be cancelled or refunded. For any problem with your payment or
+                This is a digital product. After payment is verified you get a download link
+                valid for 7 days. Once the link has been issued, the purchase cannot be
+                cancelled or refunded. For any problem with your payment or
                 download, write to
                 <a href="mailto:mnmlegal.in@gmail.com">mnmlegal.in@gmail.com</a>
                 or call <a href="tel:+919898172734">+91 98981 72734</a>.
@@ -1183,6 +1284,8 @@
 </button>
 
 <script src="/script.js" defer></script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 
 <script src="/shop.js" defer></script>
 
