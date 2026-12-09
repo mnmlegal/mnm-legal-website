@@ -12,7 +12,7 @@
     <title>Beyond the Black Coat (E-Book) | Shop | MNM Legal Associates</title>
 
     <meta name="description"
-          content="Beyond the Black Coat: The Journey of a First-Generation Advocate, by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi e-book (PDF), instant download after secure Razorpay payment.">
+          content="Beyond the Black Coat: The Journey of a First-Generation Advocate, by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi e-book (PDF), instant PDF delivery after secure online payment.">
 
     <meta name="author" content="MNM Legal Associates">
 
@@ -730,7 +730,7 @@
     }
     .btn-buy:hover { background: #d4b682; }
     .btn-buy:disabled { opacity: .6; cursor: wait; }
-    .btn-buy[data-open-checkout]:disabled { cursor: not-allowed; }
+    .btn-buy[data-buy]:disabled { cursor: not-allowed; }
     .btn-wide { width: 100%; }
 
     .recover-box {
@@ -946,7 +946,7 @@
             <h1>Shop</h1>
             <p class="shop-lead">
                 Books and practical legal guides written by our advocates.
-                Pay securely with Razorpay and download the e-copy (PDF) instantly.
+                Pay securely online and get the e-copy (PDF) instantly.
             </p>
         </div>
     </section>
@@ -956,11 +956,13 @@
 
             <!-- =========================================
                  BOOK CARD
-                 To change what buyers SEE, edit this block.
-                 The price CHARGED is set in functions/books.js.
+                 BUY LINK: paste the Instamojo / Cosmofeed product
+                 link between the quotes of data-buy-url below.
+                 Empty = button shows "Coming Soon".
             ========================================== -->
 
-            <article class="book-card" data-book-id="beyond-the-black-coat">
+            <article class="book-card" data-book-id="beyond-the-black-coat"
+                     data-buy-url="">
 
                 <div class="book-cover">
                     <img src="/images/book-cover.jpg"
@@ -1008,8 +1010,8 @@
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i> 6 भाग, 30 अध्याय, 197 पृष्ठ</li>
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i> Law Students, Junior Advocates और Independent Practice शुरू करने वालों के लिए</li>
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i> Advocates Act, 1961, Bar Council of India Rules और प्रमुख न्यायिक निर्णयों के संदर्भ</li>
-                        <li><i class="fa-solid fa-download" aria-hidden="true"></i> Payment के तुरंत बाद PDF download, phone, tablet या computer पर पढ़ें</li>
-                        <li><i class="fa-solid fa-lock" aria-hidden="true"></i> Razorpay से सुरक्षित payment (UPI, cards, net banking)</li>
+                        <li><i class="fa-solid fa-download" aria-hidden="true"></i> Payment के तुरंत बाद PDF आपको मिल जाएगी, phone, tablet या computer पर पढ़ें</li>
+                        <li><i class="fa-solid fa-lock" aria-hidden="true"></i> सुरक्षित online payment (UPI, cards, net banking)</li>
                     </ul>
 
                     <div class="book-buy">
@@ -1018,9 +1020,8 @@
                             <span class="book-price">&#8377;250</span>
                             <span class="book-discount">50% OFF</span>
                         </div>
-                        <!-- Starts as "Coming Soon"; shop.js turns it into
-                             "Buy Now" when SHOP_OPEN = true. -->
-                        <button type="button" class="btn-buy" data-open-checkout disabled>
+                        <!-- Shows "Coming Soon" until data-buy-url is filled in. -->
+                        <button type="button" class="btn-buy" data-buy disabled>
                             <i class="fa-regular fa-clock" aria-hidden="true"></i>
                             जल्द उपलब्ध (Coming Soon)
                         </button>
@@ -1030,36 +1031,9 @@
 
             </article>
 
-            <!-- ALREADY PAID -->
-
-            <details class="recover-box" id="recoverBox" hidden>
-                <summary>
-                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
-                    Already paid? Get your download link again
-                </summary>
-
-                <form id="recoverForm" class="shop-form" novalidate>
-                    <p class="form-help">
-                        Enter the Razorpay payment ID (starts with <code>pay_</code>,
-                        it is in the Razorpay email/SMS) and the email you used while buying.
-                    </p>
-                    <label>
-                        Payment ID
-                        <input type="text" name="paymentId" placeholder="pay_XXXXXXXXXXXXXX"
-                               autocomplete="off" required>
-                    </label>
-                    <label>
-                        Email
-                        <input type="email" name="email" placeholder="you@example.com"
-                               autocomplete="email" required>
-                    </label>
-                    <button type="submit" class="btn-buy">Get download link</button>
-                    <p class="form-message" role="status" aria-live="polite"></p>
-                </form>
-            </details>
 
             <p class="shop-note">
-                This is a digital product. Once the download link is issued, the purchase
+                This is a digital product. Once the e-book has been delivered, the purchase
                 cannot be cancelled or refunded. For any problem with your payment or
                 download, write to
                 <a href="mailto:mnmlegal.in@gmail.com">mnmlegal.in@gmail.com</a>
@@ -1071,61 +1045,6 @@
 
 </main>
 
-<!-- =========================================
-     CHECKOUT DIALOG
-========================================== -->
-
-<dialog class="shop-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
-
-    <button type="button" class="dialog-close" data-close-dialog aria-label="Close">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    </button>
-
-    <!-- Step 1: buyer details -->
-    <div class="dialog-step" data-step="details">
-        <h2 id="checkoutTitle">Your details</h2>
-        <p class="form-help">The download link will be shown here right after payment.</p>
-
-        <form id="checkoutForm" class="shop-form" novalidate>
-            <label>
-                Full name
-                <input type="text" name="name" autocomplete="name" required>
-            </label>
-            <label>
-                Email
-                <input type="email" name="email" autocomplete="email" required>
-            </label>
-            <label>
-                Mobile number
-                <input type="tel" name="phone" autocomplete="tel" inputmode="numeric"
-                       placeholder="10-digit mobile" required>
-            </label>
-            <button type="submit" class="btn-buy btn-wide">
-                <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                Proceed to pay <span data-price>&#8377;250</span>
-            </button>
-            <p class="form-message" role="status" aria-live="polite"></p>
-        </form>
-    </div>
-
-    <!-- Step 2: success -->
-    <div class="dialog-step" data-step="success" hidden>
-        <div class="success-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
-        <h2>Thank you! Payment received.</h2>
-        <p>Your e-book is ready. Download it now and keep it safe.</p>
-        <a class="btn-buy btn-wide" id="downloadLink" href="#" rel="nofollow">
-            <i class="fa-solid fa-download" aria-hidden="true"></i>
-            Download PDF
-        </a>
-        <p class="form-help" id="downloadInfo"></p>
-        <p class="form-help">
-            Payment ID: <code id="paymentIdText"></code><br>
-            Save this ID. With it you can get a fresh link from
-            &ldquo;Already paid?&rdquo; on this page.
-        </p>
-    </div>
-
-</dialog>
 
 <footer class="footer">
 
@@ -1265,9 +1184,7 @@
 
 <script src="/script.js" defer></script>
 
-<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
-
-<script type="module" src="/shop.js"></script>
+<script src="/shop.js" defer></script>
 
 </body>
 </html>
