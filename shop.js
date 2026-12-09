@@ -121,6 +121,7 @@
             "If you do not download now, this link stays valid until " +
             expires.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) + ".";
         $("paymentIdText").textContent = paymentId;
+        $("downloadLanguage").textContent = result.language ? `(${result.language} edition)` : "";
         form.hidden = true;
         success.hidden = false;
         success.focus();
@@ -186,6 +187,11 @@
         data.email = (data.email || "").trim();
         data.phone = (data.phone || "").trim();
 
+        if (data.lang !== "hi" && data.lang !== "en") {
+            say(message, "Please select the book language: Hindi or English.", "error");
+            form.querySelector("input[name=lang]").focus();
+            return;
+        }
         if (data.name.length < 2) {
             say(message, "Please enter your full name.", "error");
             form.name.focus();

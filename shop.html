@@ -12,7 +12,7 @@
     <title>Beyond the Black Coat (E-Book) | Shop | MNM Legal Associates</title>
 
     <meta name="description"
-          content="Beyond the Black Coat: The Journey of a First-Generation Advocate, by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi e-book (PDF), instant PDF delivery after secure online payment.">
+          content="Beyond the Black Coat: The Journey of a First-Generation Advocate, by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi and English e-book (PDF), instant PDF delivery after secure online payment.">
 
     <meta name="author" content="MNM Legal Associates">
 
@@ -31,7 +31,7 @@
           content="Shop | MNM Legal Associates">
 
     <meta property="og:description"
-          content="Beyond the Black Coat by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi e-book, instant PDF download.">
+          content="Beyond the Black Coat by Adv. Aman Mishra and Adv. Sonali Pandey. Hindi and English e-book, instant PDF download.">
 
     <meta property="og:url"
           content="https://mnmlegals.com/shop.html">
@@ -806,6 +806,22 @@
     .checkout-success p { margin: 0; }
     .checkout-closed { text-align: center; }
     .form-message.is-warning { color: #84632f; }
+    .lang-choice { border: 0; padding: 0; margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .lang-choice legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+    .shop-form .lang-option {
+        flex: 1 1 140px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--border, #e1ded6);
+        border-radius: 6px;
+        padding: 12px 14px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .shop-form .lang-option input { width: auto; margin: 0; padding: 0; accent-color: var(--navy, #101d30); }
+    .lang-option:has(input:checked) { border-color: var(--gold, #c3a16b); background: #fbf6ea; }
+    .lang-option small { font-weight: 400; color: var(--muted, #596576); }
     .coupon-field { display: grid; gap: 6px; }
     .coupon-field label { font-weight: 600; }
     .coupon-row { display: flex; gap: 10px; }
@@ -998,7 +1014,7 @@
 
                     <span class="book-badge">
                         <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-                        E-Book (PDF) &middot; Hindi
+                        E-Book (PDF) &middot; Hindi &amp; English
                     </span>
 
                     <h2 class="book-title">Beyond the Black Coat</h2>
@@ -1026,7 +1042,7 @@
                     </p>
 
                     <ul class="book-points">
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> 6 भाग, 30 अध्याय, 197 पृष्ठ</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> 6 भाग, 30 अध्याय &middot; Hindi (197 पृष्ठ) और English (216 pages) दोनों में उपलब्ध</li>
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i> Law Students, Junior Advocates और Independent Practice शुरू करने वालों के लिए</li>
                         <li><i class="fa-solid fa-check" aria-hidden="true"></i> Advocates Act, 1961, Bar Council of India Rules और प्रमुख न्यायिक निर्णयों के संदर्भ</li>
                         <li><i class="fa-solid fa-download" aria-hidden="true"></i> Payment के तुरंत बाद PDF आपको मिल जाएगी, phone, tablet या computer पर पढ़ें</li>
@@ -1064,6 +1080,18 @@
                     <h2 id="checkoutHeading" class="checkout-title">Buy the e-book</h2>
 
                     <form id="checkoutForm" class="shop-form checkout-form" novalidate>
+
+                        <fieldset class="lang-choice">
+                            <legend>Select book language / किताब की भाषा चुनें</legend>
+                            <label class="lang-option">
+                                <input type="radio" name="lang" value="hi" required>
+                                <span>हिंदी <small>(Hindi)</small></span>
+                            </label>
+                            <label class="lang-option">
+                                <input type="radio" name="lang" value="en" required>
+                                <span>English</span>
+                            </label>
+                        </fieldset>
 
                         <label>
                             Full name
@@ -1121,7 +1149,7 @@
                     <div class="checkout-success" id="checkoutSuccess" hidden tabindex="-1">
                         <div class="success-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                         <h3>Payment verified</h3>
-                        <p>Thank you! Your e-book is ready.</p>
+                        <p>Thank you! Your e-book <span id="downloadLanguage"></span> is ready.</p>
                         <form id="downloadForm" method="post" action="#">
                             <input type="hidden" name="t" id="downloadToken">
                             <button type="submit" class="btn-buy btn-wide" id="downloadButton">
