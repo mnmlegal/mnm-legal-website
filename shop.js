@@ -5,6 +5,14 @@
    checks the payment and issues the download link.
    ========================================================= */
 
+/* ---------------------------------------------------------
+   SHOP SWITCH
+   false = page shows "Coming Soon" and nothing can be bought.
+   Set to true only AFTER the Firebase functions are deployed
+   and a ₹1 test purchase has worked.
+   --------------------------------------------------------- */
+const SHOP_OPEN = false;
+
 import { app } from "/firebase-config.js";
 
 import {
@@ -85,10 +93,25 @@ function validate(data) {
 }
 
 
+/* ---------- open the shop ---------- */
+
+if (SHOP_OPEN) {
+    document.querySelectorAll("[data-open-checkout]").forEach((button) => {
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Buy Now';
+    });
+    document.getElementById("recoverBox").hidden = false;
+}
+
+
 /* ---------- open / close dialog ---------- */
 
 document.querySelectorAll("[data-open-checkout]").forEach((button) => {
     button.addEventListener("click", () => {
+        if (!SHOP_OPEN) {
+            return;
+        }
         const card = button.closest("[data-book-id]");
         currentBookId = card.dataset.bookId;
 

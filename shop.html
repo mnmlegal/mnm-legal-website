@@ -730,6 +730,7 @@
     }
     .btn-buy:hover { background: #d4b682; }
     .btn-buy:disabled { opacity: .6; cursor: wait; }
+    .btn-buy[data-open-checkout]:disabled { cursor: not-allowed; }
     .btn-wide { width: 100%; }
 
     .recover-box {
@@ -1017,9 +1018,11 @@
                             <span class="book-price">&#8377;250</span>
                             <span class="book-discount">50% OFF</span>
                         </div>
-                        <button type="button" class="btn-buy" data-open-checkout>
-                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                            Buy Now
+                        <!-- Starts as "Coming Soon"; shop.js turns it into
+                             "Buy Now" when SHOP_OPEN = true. -->
+                        <button type="button" class="btn-buy" data-open-checkout disabled>
+                            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                            जल्द उपलब्ध (Coming Soon)
                         </button>
                     </div>
 
@@ -1029,7 +1032,7 @@
 
             <!-- ALREADY PAID -->
 
-            <details class="recover-box" id="recoverBox">
+            <details class="recover-box" id="recoverBox" hidden>
                 <summary>
                     <i class="fa-solid fa-rotate" aria-hidden="true"></i>
                     Already paid? Get your download link again
