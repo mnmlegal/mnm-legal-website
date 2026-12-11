@@ -3136,6 +3136,50 @@ async function automaticRefresh() {
    27. APPLICATION INITIALIZATION
    ========================================================= */
 
+/* =========================================================
+   CROSS-MODULE LINKS
+   #case=<caseId>        open that case's profile
+   #new-client=<clientId> start a new case for that client
+   ========================================================= */
+
+async function handleDeepLink() {
+    const match = window.location.hash
+        .slice(1)
+        .match(/^(case|new-client)=([A-Za-z0-9_-]{1,128})$/);
+
+    if (!match) return;
+
+    // Clear the fragment so a refresh does not repeat the action.
+    history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+    );
+
+    const [, kind, id] = match;
+
+    if (kind === "case") {
+        await openProfile(id);
+        return;
+    }
+
+    const client = state.clients.find(item =>
+        item.id === id && item.status !== "archived"
+    );
+
+    if (!client) {
+        console.warn("Case link: client not available for a new case.");
+        return;
+    }
+
+    if (!(await mayLeaveForm())) return;
+
+    resetCaseForm();
+    setValue("clientId", client.id);
+    renderSelectedClient();
+    activateTab("registration");
+}
+
 export async function initialiseCaseSystem(user) {
     if (!user?.uid) {
         throw new Error("Authentication required.");
@@ -3170,6 +3214,20 @@ export async function initialiseCaseSystem(user) {
     await requireSession();
 
     state.initialized = true;
+
+    // Links from other modules (e.g. a client's profile) arrive as
+    // #case=<id> or #new-client=<id>. Fragments only: no IDs in query
+    // strings or server logs.
+    try {
+        await handleDeepLink();
+    } catch (error) {
+        console.error("Case link:", error?.code || error?.name || "Error");
+    }
+    window.addEventListener("hashchange", () => {
+        handleDeepLink().catch(error =>
+            console.error("Case link:", error?.code || error?.name || "Error")
+        );
+    });
 
     auth.onAuthStateChanged(currentUser => {
         if (

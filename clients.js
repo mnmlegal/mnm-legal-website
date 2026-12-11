@@ -484,7 +484,39 @@ async function requireAuthorizedSession() {
 }
 
 
+/* Associated cases on the client profile, from
+   client-case-integration.js. Loaded on demand; any failure there
+   must never affect the client module itself. */
+function showClientCases(client) {
+
+    import("./client-case-integration.js")
+
+        .then(module => module.renderClientCases(client))
+
+        .catch(error => console.error(
+
+            "Client cases panel:",
+
+            error?.code || error?.name || "Error"
+
+        ));
+
+}
+
+function hideClientCases() {
+
+    import("./client-case-integration.js")
+
+        .then(module => module.clearClientCaseIntegration())
+
+        .catch(() => {});
+
+}
+
+
 function clearSensitiveState() {
+
+    hideClientCases();
 
     state.clients = [];
 
@@ -2440,6 +2472,8 @@ async function loadClientProfile(clientId) {
     state.currentActivities = activities;
 
     renderClientProfile();
+
+    showClientCases(client);
 
     renderActivityTimeline();
 
