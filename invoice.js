@@ -1214,6 +1214,13 @@ async function saveInvoice(event) {
 
         const data = validateInvoice();
         const isEditing = editingId !== null;
+        // Was the amount received changed while editing? Only then does
+        // the Finance ledger need a manual entry.
+        const receivedTotal = record => paise(record.receivedEarlier) + paise(record.receivedNow);
+        const paymentChanged = isEditing && (
+            !originalRecord ||
+            receivedTotal(data) !== receivedTotal(normalize(originalRecord))
+        );
         // New receipts only. Existing invoices require reconciliation.
         const initialReceipt = !isEditing && Number(data.receivedNow) > 0 && Number(data.receivedEarlier) === 0;
         if (initialReceipt && !["cash", "upi", "bank transfer", "cheque", "card", "other"].includes(String(data.paymentMode).trim().toLowerCase())) {
@@ -1318,9 +1325,11 @@ async function saveInvoice(event) {
                         window.alert(warning);
                     }
                 } else if (!isEditing && Number(data.receivedEarlier) > 0) {
-                    message('Invoice saved. Earlier receipts require reconciliation in Financial Management.', 'error');
+                    message('Invoice saved. Amounts received earlier are not posted automatically: record them in Financial Management (Finance → Ledger).', 'warning');
+                } else if (paymentChanged) {
+                    message('Invoice ' + saved.invoiceNo + ' updated. You changed the amount received: please also record this payment in Financial Management (Finance → Ledger), because edits to saved invoices are not posted there automatically.', 'warning');
                 } else if (isEditing) {
-                    message('Invoice updated. Payment changes are not automatically posted for existing invoices; reconcile in Financial Management.', 'error');
+                    message('Invoice ' + saved.invoiceNo + ' updated.');
                 } else {
                     message('Invoice ' + saved.invoiceNo + ' saved and linked to ' + billingClient.clientCode + '.');
                 }
