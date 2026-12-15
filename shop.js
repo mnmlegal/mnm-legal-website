@@ -3,8 +3,8 @@
 
    Payment and delivery are handled by the private MNM shop
    Worker on Cloudflare together with Razorpay. This file holds no
-   secrets and does not set the price: the Worker charges ₹250,
-   or ₹150 with a valid coupon (it checks the code itself).
+   secrets and does not set the price: the Worker charges the list
+   price (₹99), or less with a valid coupon (it checks the code itself).
    The PDF can be downloaded once per payment.
 
    SHOP_API = the Worker's public URL. Leave empty to show
@@ -46,6 +46,7 @@
     const couponMessage = $("couponMessage");
     let appliedCoupon = "";
 
+    const LIST_PRICE = 9900;   // display only; the Worker sets the real charge
     const rupees = (paise) => "\u20B9" + Math.round(paise / 100);
 
 
@@ -93,9 +94,9 @@
     }
 
     function showPrice(amount) {
-        const discounted = amount < 25000;
+        const discounted = amount < LIST_PRICE;
         $("checkoutOldPrice").hidden = !discounted;
-        $("checkoutOldPrice").textContent = rupees(25000);
+        $("checkoutOldPrice").textContent = rupees(LIST_PRICE);
         $("checkoutPrice").textContent = rupees(amount);
         // The pay button's text is swapped for a spinner while busy, so keep
         // its label in submitLabel and only redraw it when the button is idle.
@@ -137,7 +138,7 @@
         const code = (couponInput.value || "").trim().toUpperCase();
         if (!code) {
             appliedCoupon = "";
-            showPrice(25000);
+            showPrice(LIST_PRICE);
             say(couponMessage, "");
             return true;
         }
@@ -151,7 +152,7 @@
             return true;
         } catch (error) {
             appliedCoupon = "";
-            showPrice(25000);
+            showPrice(LIST_PRICE);
             say(couponMessage, error.network
                 ? "Could not connect. Please check your internet and try again."
                 : error.message, "error");
@@ -171,7 +172,7 @@
     couponInput.addEventListener("input", () => {
         if (appliedCoupon && couponInput.value.trim().toUpperCase() !== appliedCoupon) {
             appliedCoupon = "";
-            showPrice(25000);
+            showPrice(LIST_PRICE);
             say(couponMessage, "Press Apply to use this coupon.", "warning");
         }
     });
