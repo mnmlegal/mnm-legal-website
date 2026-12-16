@@ -4,7 +4,7 @@
    Payment and delivery are handled by the private MNM shop
    Worker on Cloudflare together with Razorpay. This file holds no
    secrets and does not set the price: the Worker charges the list
-   price (₹99), or less with a valid coupon (it checks the code itself).
+   price (₹49), or less with a valid coupon (it checks the code itself).
    The PDF can be downloaded once per payment.
 
    SHOP_API = the Worker's public URL. Leave empty to show
@@ -46,7 +46,7 @@
     const couponMessage = $("couponMessage");
     let appliedCoupon = "";
 
-    const LIST_PRICE = 9900;   // display only; the Worker sets the real charge
+    const LIST_PRICE = 4900;   // display only; the Worker sets the real charge
     const rupees = (paise) => "\u20B9" + Math.round(paise / 100);
 
 
