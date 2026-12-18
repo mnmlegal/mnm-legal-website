@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#101d30">
+
+    <title>Consultation Bookings | MNM Legal Associates</title>
+
+    <link rel="icon" href="/images/logo.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/finance.css">
+
+    <style>
+        [hidden] { display: none !important; }
+        .cb-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0; }
+        .cb-stat { background: #fff; border: 1px solid #e6e0d4; border-radius: 12px; padding: 16px 18px; }
+        .cb-stat small { display: block; color: #6b6b6b; font: 600 12px "DM Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+        .cb-stat strong { display: block; margin-top: 6px; color: #101d30; font: 700 28px "Libre Baskerville", serif; }
+        .cb-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+        .cb-filters button { border: 1px solid #c3a16b; background: #fff; color: #101d30; border-radius: 999px; padding: 8px 16px; font: 600 14px "DM Sans", sans-serif; cursor: pointer; }
+        .cb-filters button[aria-pressed="true"] { background: #101d30; color: #fff; border-color: #101d30; }
+        .cb-filters .cb-refresh { margin-left: auto; border-color: #d7dde6; }
+        .cb-day { margin: 22px 0 8px; color: #101d30; font: 700 16px "DM Sans", sans-serif; border-bottom: 2px solid #c3a16b; padding-bottom: 6px; }
+        .cb-card { background: #fff; border: 1px solid #e6e0d4; border-left: 5px solid #1f8f4e; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: start; }
+        .cb-card.reschedule { border-left-color: #c0392b; }
+        .cb-card.past { opacity: .7; }
+        .cb-time { font: 700 18px "DM Sans", sans-serif; color: #101d30; }
+        .cb-time small { display: block; font-weight: 500; font-size: 13px; color: #6b6b6b; }
+        .cb-name { font: 700 17px "DM Sans", sans-serif; color: #101d30; }
+        .cb-meta { color: #444; font: 400 14px/1.5 "DM Sans", sans-serif; margin-top: 4px; }
+        .cb-meta b { color: #101d30; }
+        .cb-tag { display: inline-block; font: 700 11px "DM Sans", sans-serif; padding: 3px 8px; border-radius: 6px; background: #e8f5ee; color: #1f8f4e; text-transform: uppercase; }
+        .cb-tag.reschedule { background: #fdecea; color: #c0392b; }
+        .cb-actions { display: flex; flex-direction: column; gap: 6px; }
+        .cb-actions a { text-decoration: none; text-align: center; padding: 8px 12px; border-radius: 8px; font: 600 13px "DM Sans", sans-serif; white-space: nowrap; }
+        .cb-call { background: #101d30; color: #fff; }
+        .cb-wa { background: #1f8f4e; color: #fff; }
+        .cb-empty, .cb-error { background: #fff; border: 1px dashed #c3a16b; border-radius: 10px; padding: 28px; text-align: center; color: #555; font: 500 15px "DM Sans", sans-serif; }
+        .cb-error { border-color: #c0392b; color: #c0392b; }
+        @media (max-width: 760px) {
+            .cb-stats { grid-template-columns: repeat(2, 1fr); }
+            .cb-card { grid-template-columns: 1fr; }
+            .cb-actions { flex-direction: row; }
+            .cb-actions a { flex: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="authLoading" class="auth-screen">
+    <div class="auth-card">
+        <img src="/images/logo.png" alt="MNM Legal Associates">
+        <h1>MNM Legal Associates</h1>
+        <p>Consultation Bookings</p>
+        <div id="loadingSpinner" class="spinner"></div>
+        <p id="loadingMessage" role="status">Verifying staff authorization...</p>
+        <a href="/login.html">Return to Staff Login</a>
+    </div>
+</div>
+
+<div id="protectedContent" hidden>
+
+    <header class="app-header">
+        <a href="/dashboard.html" class="brand">
+            <img src="/images/logo.png" alt="MNM Legal Associates">
+            <div>
+                <strong>MNM LEGAL ASSOCIATES</strong>
+                <small>Justice, Integrity &amp; Excellence</small>
+            </div>
+        </a>
+        <nav class="header-navigation">
+            <a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <button id="logoutButton" type="button">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </nav>
+    </header>
+
+    <main class="app-container">
+
+        <section class="welcome-panel">
+            <div>
+                <span class="eyebrow">ONLINE VIDEO CONSULTATIONS</span>
+                <h1>Consultation Bookings</h1>
+                <p>Paid bookings from the website. Times are in IST.</p>
+                <small>Signed in: <span id="staffName">—</span></small>
+            </div>
+        </section>
+
+        <div class="cb-stats">
+            <div class="cb-stat"><small>Today</small><strong id="stToday">–</strong></div>
+            <div class="cb-stat"><small>Next 7 days</small><strong id="stWeek">–</strong></div>
+            <div class="cb-stat"><small>Upcoming fees</small><strong id="stUpcoming">–</strong></div>
+            <div class="cb-stat"><small>All-time bookings</small><strong id="stAll">–</strong></div>
+        </div>
+
+        <div class="cb-filters" role="group" aria-label="Show bookings">
+            <button type="button" data-view="today" aria-pressed="true">Today</button>
+            <button type="button" data-view="upcoming" aria-pressed="false">Upcoming (30 days)</button>
+            <button type="button" data-view="past" aria-pressed="false">Past 30 days</button>
+            <button type="button" class="cb-refresh" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+
+        <div id="list"><div class="cb-empty">Loading bookings…</div></div>
+
+    </main>
+</div>
+
+<script type="module">
+    import { protectPage, logoutUser } from "./auth.js";
+
+    const API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev";
+    const $ = (id) => document.getElementById(id);
+    const DAY = 86400;
+    let currentUser = null;
+    let view = "today";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rupees = (paise) => "₹" + (Number(paise) / 100).toLocaleString("en-IN");
+    const fmt = (ts, opts) => new Date(ts * 1000).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...opts });
+    const istYmd = (ts) => new Date(ts * 1000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+    async function fetchRange(fromYmd, days) {
+        const token = await currentUser.getIdToken();
+        const qs = new URLSearchParams({ days: String(days) });
+        if (fromYmd) qs.set("from", fromYmd);
+        const res = await fetch(`${API}/api/booking/admin?${qs}`, {
+            headers: { Authorization: `Bearer ${token}` }, cache: "no-store"
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Could not load bookings.");
+        return data;
+    }
+
+    function waLink(phone) {
+        let d = String(phone || "").replace(/\D/g, "");
+        if (d.length === 10) d = "91" + d;
+        return `https://wa.me/${d}`;
+    }
+
+    function card(b, now) {
+        const end = b.start + b.minutes * 60;
+        const cls = [b.status === "reschedule" ? "reschedule" : "", end < now ? "past" : ""].join(" ");
+        return `<div class="cb-card ${cls}">
+            <div class="cb-time">${esc(fmt(b.start, { hour: "2-digit", minute: "2-digit" }))}
+                <small>${b.minutes} min · ${rupees(b.amount)}</small></div>
+            <div>
+                <div class="cb-name">${esc(b.name)}
+                    <span class="cb-tag ${b.status === "reschedule" ? "reschedule" : ""}">${b.status === "reschedule" ? "Paid – reschedule" : "Confirmed"}</span></div>
+                <div class="cb-meta">
+                    <b>Phone:</b> ${esc(b.phone)}${b.email ? ` · <b>Email:</b> ${esc(b.email)}` : ""}<br>
+                    <b>Matter:</b> ${esc(b.matter || "-")} · <b>City:</b> ${esc(b.city || "-")} · <b>Language:</b> ${esc(b.lang || "-")}<br>
+                    <b>Payment ID:</b> ${esc(b.paymentId)}
+                </div>
+            </div>
+            <div class="cb-actions">
+                <a class="cb-call" href="tel:${esc(b.phone)}"><i class="fa-solid fa-phone"></i> Call</a>
+                <a class="cb-wa" href="${esc(waLink(b.phone))}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            </div>
+        </div>`;
+    }
+
+    function render(bookings, emptyText) {
+        const now = Math.floor(Date.now() / 1000);
+        if (!bookings.length) {
+            $("list").innerHTML = `<div class="cb-empty">${esc(emptyText)}</div>`;
+            return;
+        }
+        let html = "", lastDay = "";
+        for (const b of bookings) {
+            const day = fmt(b.start, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            if (day !== lastDay) { html += `<h2 class="cb-day">${esc(day)}</h2>`; lastDay = day; }
+            html += card(b, now);
+        }
+        $("list").innerHTML = html;
+    }
+
+    async function load() {
+        $("list").innerHTML = `<div class="cb-empty">Loading bookings…</div>`;
+        try {
+            const now = Math.floor(Date.now() / 1000);
+            const today = istYmd(now);
+            const upcoming = await fetchRange(today, 31);
+            const week = upcoming.bookings.filter((b) => b.start < upcoming.todayStart + 7 * DAY);
+            const future = upcoming.bookings.filter((b) => b.start + b.minutes * 60 >= now);
+            $("stToday").textContent = upcoming.today;
+            $("stWeek").textContent = week.length;
+            $("stUpcoming").textContent = rupees(future.reduce((s, b) => s + b.amount, 0));
+            $("stAll").textContent = upcoming.allTime.count;
+
+            if (view === "today") {
+                render(upcoming.bookings.filter((b) => b.start < upcoming.todayStart + DAY),
+                    "No consultations booked for today.");
+            } else if (view === "upcoming") {
+                render(future, "No upcoming consultations in the next 30 days.");
+            } else {
+                const past = await fetchRange(istYmd(now - 30 * DAY), 31);
+                render(past.bookings.filter((b) => b.start + b.minutes * 60 < now).reverse(),
+                    "No consultations in the past 30 days.");
+            }
+        } catch (error) {
+            $("list").innerHTML = `<div class="cb-error">${esc(error.message)}</div>`;
+        }
+    }
+
+    document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => {
+        view = btn.dataset.view;
+        document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        load();
+    }));
+    $("refreshBtn").addEventListener("click", load);
+    $("logoutButton").addEventListener("click", () => logoutUser());
+
+    protectPage({
+        allowedRoles: ["admin", "advocate", "staff"],
+        onAuthenticated: async (user, profile) => {
+            currentUser = user;
+            $("staffName").textContent = profile.name || "Staff";
+            load();
+            setInterval(() => { if (document.visibilityState === "visible") load(); }, 120000);
+        }
+    });
+</script>
+
+<script src="/admin-nav.js" defer></script>
+</body>
+</html>

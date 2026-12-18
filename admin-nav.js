@@ -20,6 +20,7 @@
         { href: "/clients.html", label: "Clients", icon: "fa-users" },
         { href: "/cases.html", label: "Cases", icon: "fa-briefcase" },
         { href: "/calendar.html", label: "Calendar", icon: "fa-calendar-days" },
+        { href: "/consultations.html", label: "Bookings", icon: "fa-video" },
         { href: "/documents.html", label: "Documents", icon: "fa-folder-open" },
         { href: "/invoice.html", label: "Invoices", icon: "fa-file-invoice" },
         { href: "/finance.html", label: "Finance", icon: "fa-indian-rupee-sign" }
