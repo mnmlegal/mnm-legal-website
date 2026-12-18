@@ -86,6 +86,10 @@
     function renderDates() {
         const box = $("dates");
         box.innerHTML = "";
+        if (state.loadFailed) {
+            box.innerHTML = '<p class="book-muted">Online booking is not available right now. Please call or WhatsApp +91 98981 72734.</p>';
+            return;
+        }
         const usable = state.days.filter((d) => slotsForDay(d).length);
         if (!usable.length) {
             box.innerHTML = '<p class="book-muted">No free times in the next two weeks. Please call +91 98981 72734.</p>';
@@ -166,6 +170,7 @@
     async function loadSlots(keepMessage) {
         try {
             const data = await call("/api/booking/slots");
+            state.loadFailed = false;
             state.days = data.days || [];
             if (state.slot && !state.days.some((d) => d.slots.some((s) => s.ts === state.slot.ts))) {
                 state.slot = null;
@@ -175,8 +180,7 @@
             }
         } catch (error) {
             state.days = [];
-            $("dates").innerHTML = '<p class="book-muted">Booking is not available right now. Please call or WhatsApp +91 98981 72734.</p>';
-            return;
+            state.loadFailed = true;
         }
         render();
     }
