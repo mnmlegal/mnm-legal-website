@@ -10,7 +10,7 @@
 
     const API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev";
     const OFFICE_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mnmlegal.in@gmail.com";
-    const PRICES = { 30: "₹500", 60: "₹1,000" };
+    const PRICES = { 30: "₹1", 60: "₹1" };   // DEMO (normal: 30 = "₹500", 60 = "₹1,000")
 
     const $ = (id) => document.getElementById(id);
     const app = $("bookApp");
