@@ -9,7 +9,6 @@
     "use strict";
 
     const API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev";
-    const OFFICE_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mnmlegal.in@gmail.com";
     const PRICES = { 30: "₹500", 60: "₹1,000" };
 
     const $ = (id) => document.getElementById(id);
@@ -198,32 +197,6 @@
         return "https://calendar.google.com/calendar/render?" + params.toString();
     }
 
-    function notifyOffice(b, brief) {
-        // Best effort: the booking is already saved and visible in Razorpay.
-        try {
-            fetch(OFFICE_EMAIL_ENDPOINT, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({
-                    _subject: `PAID CONSULTATION BOOKED - ${b.slot}`,
-                    _template: "table",
-                    Status: b.status === "confirmed" ? "Confirmed" : "PAID – SLOT CLASH, PLEASE RESCHEDULE",
-                    Slot: b.slot,
-                    Duration: `${b.minutes} minutes`,
-                    Fee: `₹${b.amount / 100}`,
-                    Name: b.name,
-                    Phone: b.phone,
-                    Email: b.email || "-",
-                    City: b.city,
-                    Matter: b.matter,
-                    Language: b.lang,
-                    Brief: brief || "-",
-                    "Payment ID": b.paymentId
-                })
-            }).catch(() => {});
-        } catch { /* ignore */ }
-    }
-
     function showDone(b, brief) {
         app.hidden = true;
         const done = $("bookDone");
@@ -248,7 +221,6 @@
         $("receiptBtn").onclick = () => downloadReceipt(b);
         done.focus();
         done.scrollIntoView({ behavior: "smooth", block: "start" });
-        notifyOffice(b, brief);
     }
 
     /* ---------- receipt ---------- */
@@ -395,7 +367,7 @@
                 btn.disabled = true;
                 btn.textContent = "Confirming your booking…";
                 try {
-                    const booking = await call("/api/booking/verify", response);
+                    const booking = await call("/api/booking/verify", { ...response, brief });
                     state.pending = null;
                     showDone(booking, brief);
                 } catch (error) {
