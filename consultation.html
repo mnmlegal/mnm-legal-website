@@ -57,6 +57,8 @@
         .done-list dd{margin:0}
         .done-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
         .btn[hidden]{display:none}
+        .btn-wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}
+        .btn-wa:hover{background:#176e3c;color:#fff}
         @media (max-width:900px){body .mnm-quick{display:none}}
     </style>
 </head>
@@ -187,10 +189,10 @@
                             <h2><span>1</span> Duration</h2>
                             <div class="plan-row" id="plans" role="radiogroup" aria-label="Duration">
                                 <button type="button" class="plan" data-min="30" role="radio" aria-checked="true">
-                                    <strong>30 minutes</strong><em>₹1</em>
+                                    <strong>30 minutes</strong><em>₹500</em>
                                 </button>
                                 <button type="button" class="plan" data-min="60" role="radio" aria-checked="false">
-                                    <strong>60 minutes</strong><em>₹1</em>
+                                    <strong>60 minutes</strong><em>₹1,000</em>
                                 </button>
                             </div>
                         </div>
@@ -302,8 +304,9 @@
                         before the call. Please keep your documents ready.
                     </p>
                     <p class="done-actions">
-                        <a class="btn btn-gold" id="calLink" target="_blank" rel="noopener">Add to Google Calendar</a>
-                        <a class="btn btn-outline" href="https://wa.me/919898172734" target="_blank" rel="noopener">WhatsApp the office</a>
+                        <button type="button" class="btn btn-gold" id="receiptBtn">Download Receipt</button>
+                        <a class="btn btn-wa" id="receiptWa" target="_blank" rel="noopener">Send Receipt on WhatsApp</a>
+                        <a class="btn btn-outline" id="calLink" target="_blank" rel="noopener">Add to Google Calendar</a>
                     </p>
                 </div>
 

@@ -10,7 +10,7 @@
 
     const API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev";
     const OFFICE_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mnmlegal.in@gmail.com";
-    const PRICES = { 30: "₹1", 60: "₹1" };   // DEMO (normal: 30 = "₹500", 60 = "₹1,000")
+    const PRICES = { 30: "₹500", 60: "₹1,000" };
 
     const $ = (id) => document.getElementById(id);
     const app = $("bookApp");
@@ -244,9 +244,126 @@
         $("doneList").querySelectorAll("dd").forEach((dd, i) => { dd.textContent = rows[i][1]; });
         $("calLink").href = calendarLink(b);
         $("calLink").hidden = b.status !== "confirmed";
+        $("receiptWa").href = `https://wa.me/${OFFICE.whatsapp}?text=${encodeURIComponent(receiptText(b))}`;
+        $("receiptBtn").onclick = () => downloadReceipt(b);
         done.focus();
         done.scrollIntoView({ behavior: "smooth", block: "start" });
         notifyOffice(b, brief);
+    }
+
+    /* ---------- receipt ---------- */
+
+    const OFFICE = {
+        name: "MNM Legal Associates",
+        line1: "Office 511, Vedmata Co-operative Housing Society,",
+        line2: "IOC Road, Chandkheda, Ahmedabad, Gujarat 382424",
+        phone: "+91 98981 72734",
+        whatsapp: "919898172734"
+    };
+
+    function receiptRows(b) {
+        const paidOn = new Date().toLocaleString("en-IN", {
+            day: "numeric", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata"
+        }) + " IST";
+        return [
+            ["Receipt No.", "MNM-" + String(b.bookingId).slice(0, 8).toUpperCase()],
+            ["Paid on", paidOn],
+            ["Client name", b.name],
+            ["Mobile", b.phone],
+            ["Service", `Video consultation (${b.minutes} minutes)`],
+            ["Consultation slot", b.slot],
+            ["Amount paid", `Rs. ${(b.amount / 100).toLocaleString("en-IN")}.00`],
+            ["Payment mode", "Online (Razorpay)"],
+            ["Payment ID", b.paymentId]
+        ];
+    }
+
+    function receiptText(b) {
+        return ["*Payment Receipt – MNM Legal Associates*", ""]
+            .concat(receiptRows(b).map(([k, v]) => `${k}: ${v}`))
+            .concat(["", "Please share the Google Meet link for my consultation."])
+            .join("\n");
+    }
+
+    function loadImage(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }
+
+    async function drawReceipt(b) {
+        const W = 1000, H = 1280, c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+        const serif = (w, px) => `${w} ${px}px Georgia, "Times New Roman", serif`;
+        const sans = (w, px) => `${w} ${px}px Arial, Helvetica, sans-serif`;
+
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
+        g.fillStyle = "#101d30"; g.fillRect(0, 0, W, 220);
+        g.fillStyle = "#c3a16b"; g.fillRect(0, 220, W, 6);
+
+        const logo = await loadImage("/images/logo.png");
+        const x0 = logo ? 210 : 60;
+        if (logo) { g.drawImage(logo, 60, 50, 120, 120); }
+        g.fillStyle = "#c3a16b"; g.font = serif("bold", 46);
+        g.fillText(OFFICE.name, x0, 105);
+        g.fillStyle = "#ffffff"; g.font = sans("normal", 22);
+        g.fillText(OFFICE.line1, x0, 145);
+        g.fillText(OFFICE.line2, x0, 175);
+
+        g.fillStyle = "#101d30"; g.font = serif("bold", 40);
+        g.fillText("PAYMENT RECEIPT", 60, 300);
+        g.fillStyle = "#1f8f4e"; g.font = sans("bold", 26);
+        g.fillText(b.status === "confirmed" ? "PAID  ·  BOOKING CONFIRMED" : "PAID  ·  TIME TO BE RESCHEDULED", 60, 345);
+
+        let y = 420;
+        for (const [k, v] of receiptRows(b)) {
+            g.fillStyle = "#6b6b6b"; g.font = sans("normal", 24);
+            g.fillText(k, 60, y);
+            const big = k === "Amount paid";
+            g.fillStyle = "#101d30"; g.font = sans(big ? "bold" : "normal", big ? 30 : 26);
+            let text = String(v);
+            const full = text;
+            while (g.measureText(text).width > 560 && text.length > 4) { text = text.slice(0, -2); }
+            if (text !== full) { text += "…"; }
+            g.fillText(text, 380, y);
+            g.strokeStyle = "#e6e0d4"; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(60, y + 26); g.lineTo(W - 60, y + 26); g.stroke();
+            y += 78;
+        }
+
+        g.fillStyle = "#6b6b6b"; g.font = sans("normal", 21);
+        g.fillText("The Google Meet link will be sent on WhatsApp before the consultation.", 60, H - 150);
+        g.fillText("This is a computer-generated receipt and does not need a signature.", 60, H - 115);
+        g.fillStyle = "#101d30"; g.font = sans("bold", 22);
+        g.fillText(`${OFFICE.phone}   ·   mnmlegals.com`, 60, H - 60);
+        return c;
+    }
+
+    async function downloadReceipt(b) {
+        const btn = $("receiptBtn");
+        btn.disabled = true;
+        try {
+            const canvas = await drawReceipt(b);
+            const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+            const name = `MNM-Receipt-${b.paymentId}.png`;
+            const file = new File([blob], name, { type: "image/png" });
+            if (/Android|iPhone|iPad/i.test(navigator.userAgent) &&
+                navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ files: [file], title: "Payment receipt" }); return; } catch { /* fall back to download */ }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        } finally {
+            btn.disabled = false;
+        }
     }
 
     /* ---------- checkout ---------- */
