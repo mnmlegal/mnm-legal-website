@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Consultation | MNM Legal Associates</title>
+    <title>Book a Video Consultation | MNM Legal Associates</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#101d30">
     <link rel="icon" type="image/png" href="/images/logo.png">
@@ -26,6 +26,37 @@
         .consult-consent input{margin-top:4px;flex:none}
         .consult-sent{padding:24px;border:1px solid var(--gold);background:#fff}
         .consult-sent h2{font-family:"Libre Baskerville",serif;color:var(--navy);margin-top:0}
+        .consult-head{max-width:760px;margin-bottom:32px}
+        .consult-head h1{font-family:"Libre Baskerville",serif;color:var(--navy);font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.25;margin:0 0 14px}
+        .book-wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+        @media (max-width:900px){.book-wrap{grid-template-columns:1fr}}
+        .book-wrap>*{min-width:0}
+        .book-step{margin-bottom:28px}
+        .book-step h2{display:flex;align-items:center;gap:10px;font-size:1.1rem;color:var(--navy);margin:0 0 14px}
+        .book-step h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:.85rem}
+        .plan-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .plan,.date-chip,.time-chip{font:inherit;cursor:pointer;border:1px solid #d9d2c4;background:#fff;color:var(--navy);border-radius:6px;transition:border-color .15s,background .15s}
+        .plan{padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px}
+        .plan em{font-style:normal;color:var(--gold-dark);font-weight:700;font-size:1.15rem}
+        .plan.active,.date-chip.active,.time-chip.active{border-color:var(--navy);background:var(--navy);color:#fff}
+        .plan.active em{color:var(--gold)}
+        .plan:focus-visible,.date-chip:focus-visible,.time-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+        .date-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+        .date-chip{flex:0 0 72px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start}
+        .date-chip strong{font-size:1.3rem}
+        .date-chip small{font-size:.75rem;opacity:.8}
+        .time-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+        .time-chip{padding:12px 8px;font-weight:600}
+        .book-muted{color:#6b6b6b;margin:0}
+        .book-summary{padding:12px 14px;background:rgba(195,161,107,.1);border-left:3px solid var(--gold);line-height:1.6;margin:0 0 18px}
+        .book-error{color:#a3271f;background:#fdeeee;border:1px solid #f1c4c0;padding:10px 12px;border-radius:4px;margin:0 0 14px;line-height:1.5}
+        .book-done{max-width:640px;margin:0 auto;padding:32px;border:1px solid var(--gold);background:#fff;border-radius:6px}
+        .book-done h2{font-family:"Libre Baskerville",serif;color:var(--navy);margin-top:0}
+        .done-list{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:18px 0}
+        .done-list dt{font-weight:700;color:var(--navy)}
+        .done-list dd{margin:0}
+        .done-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+        .btn[hidden]{display:none}
     </style>
 </head>
 <body>
@@ -122,6 +153,7 @@
 
                 <!-- SHOP HIDDEN: <li><a href="/shop.html" class="shop-nav-link">Shop Now</a></li> -->
 
+                <li><a href="/consultation.html" class="shop-nav-link">Book Consultation</a></li>
                 <li><a href="/#contact">Contact</a></li>
 
             </ul>
@@ -134,151 +166,144 @@
 
         <section class="section consult">
 
-            <div class="container consult-grid">
+            <div class="container">
 
-                <div class="consult-info">
-
+                <div class="consult-head">
                     <p class="consult-kicker">Online Consultation</p>
-
-                    <h1>Video Consultation with MNM Legal Associates</h1>
-
+                    <h1>Book a Video Consultation</h1>
                     <p class="consult-lead">
-                        For clients who cannot visit our Chandkheda office,
-                        including those in other cities and NRIs, a consultation
-                        can be held by video call. Please fill in the request
-                        form and we will contact you to confirm the time.
+                        Choose a time that suits you, pay securely online, and speak
+                        with our advocate by video call from anywhere in India or abroad.
+                        All times are India time (IST).
                     </p>
+                </div>
 
-                    <h2>How it works</h2>
+                <div class="book-wrap" id="bookApp">
 
-                    <ol class="consult-steps">
-                        <li>
-                            <strong>Send a request.</strong>
-                            Share your contact details, the type of matter and
-                            a convenient time.
-                        </li>
-                        <li>
-                            <strong>We confirm.</strong>
-                            Our office will call or WhatsApp you, usually within
-                            one working day, to confirm the slot and the
-                            professional fee.
-                        </li>
-                        <li>
-                            <strong>Confirm the booking.</strong>
-                            The fee is paid through a secure payment link sent
-                            to you directly.
-                        </li>
-                        <li>
-                            <strong>Join the call.</strong>
-                            You receive a Google Meet link (or WhatsApp video,
-                            if you prefer) on WhatsApp or email.
-                        </li>
-                    </ol>
+                    <div class="book-steps">
 
-                    <h2>Before the call</h2>
+                        <div class="book-step">
+                            <h2><span>1</span> Duration</h2>
+                            <div class="plan-row" id="plans" role="radiogroup" aria-label="Duration">
+                                <button type="button" class="plan" data-min="30" role="radio" aria-checked="true">
+                                    <strong>30 minutes</strong><em>₹500</em>
+                                </button>
+                                <button type="button" class="plan" data-min="60" role="radio" aria-checked="false">
+                                    <strong>60 minutes</strong><em>₹1,000</em>
+                                </button>
+                            </div>
+                        </div>
 
-                    <ul class="consult-list">
-                        <li>Keep relevant documents ready to show or share on the call, such as the marriage certificate, notices, FIR, court orders or agreements.</li>
-                        <li>Write down the main dates and events in order.</li>
-                        <li>Join from a quiet, private place.</li>
-                    </ul>
+                        <div class="book-step">
+                            <h2><span>2</span> Date</h2>
+                            <div class="date-row" id="dates" role="radiogroup" aria-label="Date">
+                                <p class="book-muted">Loading available dates…</p>
+                            </div>
+                        </div>
 
-                    <p class="consult-note">
-                        Consultations are available in Hindi and English.
-                    </p>
+                        <div class="book-step">
+                            <h2><span>3</span> Time (IST)</h2>
+                            <div class="time-grid" id="times" role="radiogroup" aria-label="Time">
+                                <p class="book-muted">Select a date first.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="book-form-col">
+
+                        <form class="contact-form" id="bookForm" novalidate>
+
+                            <h3>Your Details</h3>
+
+                            <p class="book-summary" id="summary">No time selected yet.</p>
+
+                            <div class="form-group">
+                                <label for="b-name">Full Name *</label>
+                                <input id="b-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-phone">Mobile / WhatsApp (with country code) *</label>
+                                <input id="b-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="+91" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-email">Email (for the receipt)</label>
+                                <input id="b-email" name="email" type="email" autocomplete="email" maxlength="150">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-city">City and Country *</label>
+                                <input id="b-city" name="city" type="text" maxlength="80" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-matter">Type of Matter *</label>
+                                <select id="b-matter" name="matter" required>
+                                    <option value="">Select</option>
+                                    <option>Mutual consent divorce</option>
+                                    <option>Contested divorce</option>
+                                    <option>Maintenance / alimony</option>
+                                    <option>Child custody / visitation</option>
+                                    <option>Domestic violence</option>
+                                    <option>NRI matrimonial dispute</option>
+                                    <option>Dowry / cruelty allegations, bail</option>
+                                    <option>Property dispute</option>
+                                    <option>Cheque bounce / money recovery</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-lang">Language</label>
+                                <select id="b-lang" name="lang">
+                                    <option>Hindi</option>
+                                    <option>English</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="b-brief">Brief Description (optional)</label>
+                                <textarea id="b-brief" name="brief" rows="3" maxlength="800" placeholder="A few lines are enough. Please do not share confidential documents here."></textarea>
+                            </div>
+
+                            <label class="consult-consent">
+                                <input type="checkbox" id="b-consent" required>
+                                I understand that this is a paid consultation and that it does
+                                not by itself mean the firm has taken up my case.
+                            </label>
+
+                            <p class="book-error" id="bookError" role="alert" hidden></p>
+
+                            <button type="submit" class="btn btn-gold btn-block" id="payBtn" disabled>
+                                Select a time to continue
+                            </button>
+
+                            <p class="form-note">
+                                Payment is processed securely by Razorpay (UPI, cards, net banking).
+                                See our <a href="/privacy.html" style="text-decoration:underline">Privacy Policy</a>.
+                                Need to reschedule? Call or WhatsApp +91 98981 72734 at least 3 hours before your slot.
+                            </p>
+
+                        </form>
+
+                    </div>
 
                 </div>
 
-                <div>
-
-                    <div class="consult-sent" id="consultSent" hidden>
-                        <h2>Request received</h2>
-                        <p>Thank you. Our office will contact you shortly to confirm the time. For anything urgent, please call +91 98981 72734.</p>
-                    </div>
-
-                    <form class="contact-form"
-                          id="consultForm"
-                          action="https://formsubmit.co/mnmlegal.in@gmail.com"
-                          method="POST">
-
-                        <h3>Consultation Request</h3>
-
-                        <input type="hidden" name="_subject" value="ONLINE CONSULTATION REQUEST - MNM Legal Associates">
-                        <input type="hidden" name="_template" value="table">
-                        <input type="hidden" name="_next" value="https://www.mnmlegals.com/consultation.html?sent=1">
-                        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-
-                        <div class="form-group">
-                            <label for="c-name">Full Name *</label>
-                            <input id="c-name" type="text" name="Name" autocomplete="name" maxlength="100" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-phone">Mobile / WhatsApp Number (with country code) *</label>
-                            <input id="c-phone" type="tel" name="Phone" autocomplete="tel" maxlength="20" placeholder="+91" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-email">Email Address</label>
-                            <input id="c-email" type="email" name="Email" autocomplete="email" maxlength="150">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-city">City and Country *</label>
-                            <input id="c-city" type="text" name="City / Country" maxlength="100" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-matter">Type of Matter *</label>
-                            <select id="c-matter" name="Matter" required>
-                                <option value="">Select</option>
-                                <option>Mutual consent divorce</option>
-                                <option>Contested divorce</option>
-                                <option>Maintenance / alimony</option>
-                                <option>Child custody / visitation</option>
-                                <option>Domestic violence</option>
-                                <option>NRI matrimonial dispute</option>
-                                <option>Dowry / cruelty allegations, bail</option>
-                                <option>Property dispute</option>
-                                <option>Cheque bounce / money recovery</option>
-                                <option>Other</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-lang">Preferred Language</label>
-                            <select id="c-lang" name="Language">
-                                <option>Hindi</option>
-                                <option>English</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-time">Preferred Date and Time</label>
-                            <input id="c-time" type="text" name="Preferred Time" maxlength="100" placeholder="e.g. Saturday after 6 pm IST">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="c-brief">Brief Description (optional)</label>
-                            <textarea id="c-brief" name="Brief" rows="4" maxlength="1000" placeholder="A few lines are enough. Please do not share confidential documents here."></textarea>
-                        </div>
-
-                        <label class="consult-consent">
-                            <input type="checkbox" name="Consent" value="Yes" required>
-                            I understand that the fee is confirmed before booking, and that submitting this form does not by itself create an advocate-client relationship.
-                        </label>
-
-                        <button type="submit" class="btn btn-gold btn-block">
-                            Send Request
-                        </button>
-
-                        <p class="form-note">
-                            This form uses FormSubmit to forward your request by email.
-                            See our <a href="/privacy.html" style="text-decoration:underline">Privacy Policy</a>.
-                        </p>
-
-                    </form>
-
+                <div class="book-done" id="bookDone" hidden tabindex="-1">
+                    <h2 id="doneTitle">Your consultation is booked</h2>
+                    <p id="doneText"></p>
+                    <dl class="done-list" id="doneList"></dl>
+                    <p>
+                        The Google Meet link will be sent to your WhatsApp
+                        before the call. Please keep your documents ready.
+                    </p>
+                    <p class="done-actions">
+                        <a class="btn btn-gold" id="calLink" target="_blank" rel="noopener">Add to Google Calendar</a>
+                        <a class="btn btn-outline" href="https://wa.me/919898172734" target="_blank" rel="noopener">WhatsApp the office</a>
+                    </p>
                 </div>
 
             </div>
@@ -430,18 +455,9 @@
 
     </footer>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+<script src="/booking.js" defer></script>
 <script src="/script.js" defer></script>
-<script>
-(function(){
-  try{
-    if(new URLSearchParams(location.search).get('sent')==='1'){
-      document.getElementById('consultSent').hidden=false;
-      document.getElementById('consultForm').hidden=true;
-      document.getElementById('consultSent').scrollIntoView();
-    }
-  }catch(e){}
-})();
-</script>
 <!-- Quick contact buttons -->
 <style>
 .mnm-quick{position:fixed;left:16px;bottom:16px;z-index:900;display:flex;flex-direction:column;gap:10px}
