@@ -1704,6 +1704,10 @@
 .faq-list summary::after{content:"+";position:absolute;right:0;top:14px;font-size:24px;color:var(--gold)}
 .faq-list details[open] summary::after{content:"\2212"}
 .faq-list details p{margin:0 0 18px;color:#4a5160;line-height:1.7}
+.forums-strip{margin-top:40px;padding:26px 28px;background:var(--navy,#101d30);border-radius:8px;color:#fff}
+.forums-strip h3{margin:0 0 14px;color:var(--gold,#c3a16b);font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.forums-strip ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.forums-strip li{border:1px solid rgba(195,161,107,.55);border-radius:999px;padding:8px 16px;font-size:14px;color:#f3efe6}
 </style>
 </head>
 
@@ -2327,6 +2331,18 @@
                 <script>
                 (function(){var b=document.getElementById("practiceMore"),g=document.querySelector(".practice-grid");if(!b||!g)return;b.addEventListener("click",function(){var o=g.classList.toggle("show-all");b.setAttribute("aria-expanded",String(o));b.textContent=o?"Show fewer":"View all practice areas";});})();
                 </script>
+                <div class="forums-strip" aria-label="Courts and forums">
+                    <h3>Courts &amp; Forums</h3>
+                    <ul>
+                        <li>Sessions &amp; Magistrate Courts</li>
+                        <li>Family Courts</li>
+                        <li>Civil Courts</li>
+                        <li>Consumer Commissions</li>
+                        <li>Debts Recovery Tribunal</li>
+                        <li>RERA Authority</li>
+                    </ul>
+                </div>
+                
 
             </div>
 
