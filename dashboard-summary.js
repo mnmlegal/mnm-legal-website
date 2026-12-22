@@ -13,7 +13,10 @@
 import { auth } from "./firebase-config.js";
 import { verifyStaffAccess } from "./auth.js";
 
+const BOOKING_API = "https://mnm-book-shop.mnm-book-shop-worker.workers.dev/api/booking/admin";
+
 const CARDS = [
+    { id: "consults", label: "Consultations Today", icon: "fa-video", href: "/consultations.html" },
     { id: "clients", label: "Active Clients", icon: "fa-users", href: "/clients.html" },
     { id: "cases", label: "Open Cases", icon: "fa-briefcase", href: "/cases.html" },
     { id: "hearings", label: "Hearings · Next 7 Days", icon: "fa-gavel", href: "/calendar.html" },
@@ -139,10 +142,13 @@ async function load() {
             return;
         }
 
-        const [clients, cases, invoices] = await Promise.allSettled([
+        const [clients, cases, invoices, consults] = await Promise.allSettled([
             import("./clients-cloud.js").then(m => m.getClientStatistics()),
             import("./cases-cloud.js").then(m => m.getCaseStatistics()),
-            import("./invoice-cloud.js").then(m => m.fetchInvoiceReconciliation())
+            import("./invoice-cloud.js").then(m => m.fetchInvoiceReconciliation()),
+            user.getIdToken().then(token => fetch(`${BOOKING_API}?days=7`, {
+                headers: { Authorization: `Bearer ${token}` }, cache: "no-store"
+            })).then(r => { if (!r.ok) throw new Error("bookings"); return r.json(); })
         ]);
 
         if (auth.currentUser?.uid !== user.uid) return;
@@ -183,7 +189,19 @@ async function load() {
             show("fees", "—", "Could not load");
         }
 
-        const failed = [clients, cases, invoices].filter(r => r.status === "rejected");
+        if (consults.status === "fulfilled") {
+            const d = consults.value;
+            const now = Date.now() / 1000;
+            const next = (d.bookings || []).find(b => b.start + b.minutes * 60 >= now);
+            const nextText = next
+                ? "Next: " + new Date(next.start * 1000).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit" }) + " · " + next.name
+                : `${(d.bookings || []).length} in next 7 days`;
+            show("consults", d.today, nextText, d.today > 0);
+        } else {
+            show("consults", "—", "Could not load");
+        }
+
+        const failed = [clients, cases, invoices, consults].filter(r => r.status === "rejected");
         failed.forEach(r => console.error("Dashboard summary:", r.reason?.code || r.reason?.name || "Error"));
 
         const updated = document.getElementById("summaryUpdated");

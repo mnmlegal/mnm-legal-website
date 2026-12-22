@@ -1681,6 +1681,30 @@
 
     </style>
 
+<style id="engage-2027">
+/* logo a little larger and crisper */
+.brand img{width:64px;height:64px}
+@media (max-width:760px){.brand img{width:48px;height:48px}}
+/* article covers: show the readable top of each guide */
+.article-image{padding:0;background:#101d30}
+.article-image img{aspect-ratio:16/10;object-fit:cover;object-position:top center;display:block}
+.article-card{transition:transform .2s ease,box-shadow .2s ease}
+.article-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(16,29,48,.12)}
+/* practice areas: 6 on phones, rest on demand */
+.practice-more{display:none;margin:22px auto 0;padding:12px 22px;border:1px solid var(--gold);background:#fff;color:var(--navy);border-radius:4px;font:600 15px var(--body,inherit);cursor:pointer}
+@media (max-width:760px){
+  .practice-grid:not(.show-all) > .practice-card:nth-child(n+7){display:none}
+  .practice-more{display:block}
+}
+/* FAQ */
+.faq-list{max-width:860px;margin-top:28px;display:grid;gap:12px}
+.faq-list details{background:#fff;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:6px;padding:0 20px}
+.faq-list summary{cursor:pointer;list-style:none;padding:18px 28px 18px 0;position:relative;font-weight:600;color:var(--navy);font-size:17px}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";position:absolute;right:0;top:14px;font-size:24px;color:var(--gold)}
+.faq-list details[open] summary::after{content:"\2212"}
+.faq-list details p{margin:0 0 18px;color:#4a5160;line-height:1.7}
+</style>
 </head>
 
 <body>
@@ -1784,7 +1808,7 @@
 
             <a href="/" class="brand">
 
-                <img src="/images/logo.png"
+                <img src="/images/logo-mark.png"
                      alt="MNM Legal Associates Logo"
                      width="55" height="55">
 
@@ -2299,6 +2323,10 @@
                     </a>
 
                 </div>
+                <button type="button" class="practice-more" id="practiceMore" aria-expanded="false">View all practice areas</button>
+                <script>
+                (function(){var b=document.getElementById("practiceMore"),g=document.querySelector(".practice-grid");if(!b||!g)return;b.addEventListener("click",function(){var o=g.classList.toggle("show-all");b.setAttribute("aria-expanded",String(o));b.textContent=o?"Show fewer":"View all practice areas";});})();
+                </script>
 
             </div>
 
@@ -2828,6 +2856,65 @@
         </section>
 
         <!-- =================================
+             FAQ SECTION
+        ================================== -->
+
+        <section class="section" id="faq">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        Common Questions
+                    </span>
+
+                    <h2>Frequently Asked Questions</h2>
+
+                    <div class="gold-line"></div>
+
+                    <p>
+                        Short answers to questions people often ask
+                        about common legal procedures. This is general
+                        information, not legal advice for your matter.
+                    </p>
+
+                </div>
+
+                <div class="faq-list">
+                    <details>
+                        <summary>How long does a mutual consent divorce take?</summary>
+                        <p>Under Section 13B of the Hindu Marriage Act, 1955, spouses who have lived separately for at least one year can file a joint petition. The second motion is ordinarily heard after six months, and the court may waive this waiting period in suitable cases, as held by the Supreme Court in Amardeep Singh v. Harveen Kaur (2017).</p>
+                    </details>
+                    <details>
+                        <summary>What is the time limit in a cheque bounce case?</summary>
+                        <p>Under Section 138 of the Negotiable Instruments Act, 1881, a demand notice must be sent within 30 days of receiving the bank's return memo. The drawer then has 15 days to pay. If payment is not made, the complaint must be filed within one month after those 15 days.</p>
+                    </details>
+                    <details>
+                        <summary>Where is anticipatory bail filed now?</summary>
+                        <p>Anticipatory bail is now sought under Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (earlier Section 438 of the CrPC), before the Sessions Court or the High Court.</p>
+                    </details>
+                    <details>
+                        <summary>Who can claim maintenance?</summary>
+                        <p>A wife, children and parents who are unable to maintain themselves can claim maintenance under Section 144 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (earlier Section 125 of the CrPC). Maintenance can also be claimed under personal laws and the Protection of Women from Domestic Violence Act, 2005.</p>
+                    </details>
+                    <details>
+                        <summary>Can I consult without visiting the office?</summary>
+                        <p>Yes. A video consultation can be scheduled through the <a href="/consultation.html" style="color:var(--gold);font-weight:600">Book Consultation</a> page, so you can speak to an advocate from anywhere in India.</p>
+                    </details>
+                    <details>
+                        <summary>Is what I tell an advocate kept confidential?</summary>
+                        <p>Yes. Section 132 of the Bharatiya Sakshya Adhiniyam, 2023 protects professional communications between a client and an advocate, and advocates are bound by the Bar Council of India's rules of professional conduct.</p>
+                    </details>
+                </div>
+
+            </div>
+
+        </section>
+
+        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does a mutual consent divorce take?", "acceptedAnswer": {"@type": "Answer", "text": "Under Section 13B of the Hindu Marriage Act, 1955, spouses who have lived separately for at least one year can file a joint petition. The second motion is ordinarily heard after six months, and the court may waive this waiting period in suitable cases, as held by the Supreme Court in Amardeep Singh v. Harveen Kaur (2017)."}}, {"@type": "Question", "name": "What is the time limit in a cheque bounce case?", "acceptedAnswer": {"@type": "Answer", "text": "Under Section 138 of the Negotiable Instruments Act, 1881, a demand notice must be sent within 30 days of receiving the bank's return memo. The drawer then has 15 days to pay. If payment is not made, the complaint must be filed within one month after those 15 days."}}, {"@type": "Question", "name": "Where is anticipatory bail filed now?", "acceptedAnswer": {"@type": "Answer", "text": "Anticipatory bail is now sought under Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (earlier Section 438 of the CrPC), before the Sessions Court or the High Court."}}, {"@type": "Question", "name": "Who can claim maintenance?", "acceptedAnswer": {"@type": "Answer", "text": "A wife, children and parents who are unable to maintain themselves can claim maintenance under Section 144 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (earlier Section 125 of the CrPC). Maintenance can also be claimed under personal laws and the Protection of Women from Domestic Violence Act, 2005."}}, {"@type": "Question", "name": "Can I consult without visiting the office?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A video consultation can be scheduled through the Book Consultation page, so you can speak to an advocate from anywhere in India."}}, {"@type": "Question", "name": "Is what I tell an advocate kept confidential?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Section 132 of the Bharatiya Sakshya Adhiniyam, 2023 protects professional communications between a client and an advocate, and advocates are bound by the Bar Council of India's rules of professional conduct."}}]}</script>
+
+        <!-- =================================
              CONTACT SECTION
         ================================== -->
 
@@ -3009,10 +3096,9 @@
                         <p class="form-note">
                             Please do not submit confidential
                             documents or sensitive case details.
-                            This form uses FormSubmit to forward
-                            your enquiry by email. Submission
-                            does not establish an advocate-client
-                            relationship.
+                            Your enquiry reaches the office by email.
+                            Submission does not establish an
+                            advocate-client relationship.
                         </p>
 
                         <p class="form-note">
@@ -3135,6 +3221,7 @@
                         <li><a href="#team">Our Advocates</a></li>
                         <li><a href="/blog.html">Legal Insights</a></li>
                         <li><a href="#gallery">Legal Resources</a></li>
+                        <li><a href="#faq">FAQs</a></li>
                         <li><a href="#contact">Contact Information</a></li>
                     </ul>
 
@@ -3388,14 +3475,16 @@
 
 <!-- Quick contact buttons -->
 <style>
-.mnm-quick{position:fixed;left:16px;bottom:16px;z-index:900;display:flex;flex-direction:column;gap:10px}
+.mnm-quick{position:fixed;right:16px;bottom:16px;z-index:900;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .mnm-quick a{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .mnm-quick .wa{background:#1f8f4e;color:#fff}
 .mnm-quick .call{background:#101d30;color:#fff;border:1px solid #c3a16b}
 .mnm-quick svg{width:20px;height:20px;fill:currentColor;flex:none}
 .mnm-quick a:focus-visible{outline:3px solid #c3a16b;outline-offset:2px}
 @media (min-width:900px){.mnm-quick .call{display:none}}
+@media (max-width:899px){.mnm-quick a{padding:14px;font-size:0;gap:0}.mnm-quick svg{width:24px;height:24px}}
 @media print{.mnm-quick{display:none}}
+.back-to-top{right:auto!important;left:16px!important}
 </style>
 <div class="mnm-quick" aria-label="Quick contact">
   <a class="wa" href="https://wa.me/919898172734" target="_blank" rel="noopener">
