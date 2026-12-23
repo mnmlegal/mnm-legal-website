@@ -109,13 +109,13 @@
     function showDownload(result, paymentId) {
         const token = new URL(result.downloadUrl).searchParams.get("t");
         const downloadForm = $("downloadForm");
-        downloadForm.action = SHOP_API + "/download";
+        downloadForm.action = SHOP_API + "/download/file";
         $("downloadToken").value = token;
         $("downloadButton").disabled = false;
         downloadForm.onsubmit = () => {
             say($("downloadExpiry"),
-                "Your download has started. Save the PDF on your device: this link " +
-                "will not work again after 2 minutes.", "ok");
+                "Your download has started. Save the PDF on your device. If it does not " +
+                "download, tap the button again: it keeps working for 24 hours.", "ok");
         };
         const expires = new Date(result.expiresAt);
         $("downloadExpiry").textContent =

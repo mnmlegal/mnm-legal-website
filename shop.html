@@ -1151,7 +1151,7 @@
                         <div class="success-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                         <h3>Payment verified</h3>
                         <p>Thank you! Your e-book <span id="downloadLanguage"></span> is ready.</p>
-                        <form id="downloadForm" method="post" action="#">
+                        <form id="downloadForm" method="get" action="#">
                             <input type="hidden" name="t" id="downloadToken">
                             <button type="submit" class="btn-buy btn-wide" id="downloadButton">
                                 <i class="fa-solid fa-download" aria-hidden="true"></i>
@@ -1159,14 +1159,15 @@
                             </button>
                         </form>
                         <p class="form-help download-warning">
-                            <strong>One-time download:</strong> the PDF can be downloaded only once.
-                            Press the button once, wait for the file to finish, and save it on your
-                            device. If the download breaks, you can retry within 2 minutes.
+                            <strong>Download window:</strong> press the button, wait for the file to
+                            finish, and save it on your device. If it does not download, press again:
+                            the link keeps working for 24 hours after your first download. Inside
+                            Instagram or WhatsApp? Open this page in Chrome or Safari first.
                         </p>
                         <p class="form-help" id="downloadExpiry"></p>
                         <p class="form-help">
-                            Your payment ID is <code id="paymentIdText"></code>. Until you download,
-                            you can get the link again from &ldquo;Already paid?&rdquo; below.
+                            Your payment ID is <code id="paymentIdText"></code>. For 24 hours after
+                            your first download you can get the link again from &ldquo;Already paid?&rdquo; below.
                         </p>
                     </div>
 
@@ -1204,8 +1205,8 @@
 
             <p class="shop-note">
                 This is a digital product. After payment is verified you get a
-                <strong>one-time download</strong> link valid for 7 days: the PDF can be
-                downloaded only once. Once the link has been issued, the purchase cannot be
+                <strong>personal download link</strong> valid for 7 days; after your first
+                download it keeps working for 24 hours, then it stops. Once the link has been issued, the purchase cannot be
                 cancelled or refunded. For any problem with your payment or
                 download, write to
                 <a href="mailto:mnmlegal.in@gmail.com">mnmlegal.in@gmail.com</a>
