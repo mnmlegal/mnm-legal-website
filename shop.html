@@ -863,6 +863,10 @@
     }
     .offer-strip[hidden] { display: none; }
     .offer-strip strong { font-size: 1.1rem; letter-spacing: .03em; color: #fff; }
+    .offer-strip > * { flex-basis: 100%; }
+    .offer-price s { opacity: .9; font-size: 1.15rem; text-decoration-thickness: 2px; }
+    .offer-price b { font-size: 1.9rem; line-height: 1.2; margin: 0 6px; }
+    .offer-price em { font-style: normal; background: #fff; color: #d90416; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
     .offer-left { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
     @keyframes offerBlink {
         0%, 55%, 100% { opacity: 1; box-shadow: 0 0 0 4px rgba(217, 4, 22, .25); }
@@ -1036,8 +1040,9 @@
                     </span>
 
                     <div class="offer-strip" data-offer hidden>
-                        <strong>&#9200; NEW YEAR OFFER &middot; LIMITED PERIOD</strong>
-                        <span>सिर्फ़ &#8377;49 में, 31 December रात 12 बजे तक</span>
+                        <strong>&#9200; NEW YEAR OFFER</strong>
+                        <span class="offer-price">MRP <s>&#8377;499</s> <b>&#8377;49</b> <em>90% OFF</em></span>
+                        <span>Limited period: 31 December रात 12 बजे तक</span>
                         <span class="offer-left" aria-hidden="true"></span>
                     </div>
 
@@ -1148,8 +1153,9 @@
                         </div>
 
                         <div class="offer-strip" data-offer hidden>
-                            <strong>&#9200; NEW YEAR OFFER &middot; LIMITED PERIOD</strong>
-                            <span>सिर्फ़ &#8377;49 में, 31 December रात 12 बजे तक</span>
+                            <strong>&#9200; NEW YEAR OFFER</strong>
+                            <span class="offer-price">MRP <s>&#8377;499</s> <b>&#8377;49</b> <em>90% OFF</em></span>
+                        <span>Limited period: 31 December रात 12 बजे तक</span>
                             <span class="offer-left" aria-hidden="true"></span>
                         </div>
 
