@@ -863,7 +863,7 @@
     }
     .offer-strip[hidden] { display: none; }
     .offer-strip strong { font-size: 1.1rem; letter-spacing: .03em; color: #fff; }
-    .offer-left { font-variant-numeric: tabular-nums; }
+    .offer-left { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
     @keyframes offerBlink {
         0%, 55%, 100% { opacity: 1; box-shadow: 0 0 0 4px rgba(217, 4, 22, .25); }
         78% { opacity: .25; box-shadow: none; }
@@ -1036,8 +1036,8 @@
                     </span>
 
                     <div class="offer-strip" data-offer hidden>
-                        <strong>&#9200; LIMITED PERIOD OFFER</strong>
-                        <span>सिर्फ़ &#8377;49 में, 2 January रात 12 बजे तक</span>
+                        <strong>&#9200; NEW YEAR OFFER &middot; LIMITED PERIOD</strong>
+                        <span>सिर्फ़ &#8377;49 में, 31 December रात 12 बजे तक</span>
                         <span class="offer-left" aria-hidden="true"></span>
                     </div>
 
@@ -1148,8 +1148,8 @@
                         </div>
 
                         <div class="offer-strip" data-offer hidden>
-                            <strong>&#9200; LIMITED PERIOD OFFER</strong>
-                            <span>सिर्फ़ &#8377;49 में, 2 January रात 12 बजे तक</span>
+                            <strong>&#9200; NEW YEAR OFFER &middot; LIMITED PERIOD</strong>
+                            <span>सिर्फ़ &#8377;49 में, 31 December रात 12 बजे तक</span>
                             <span class="offer-left" aria-hidden="true"></span>
                         </div>
 
@@ -1393,16 +1393,16 @@
 /* Limited period offer: the real end time (IST). After it the strips hide.
    Change this date, and the date in the strip text, only for a new offer. */
 (function () {
-    const OFFER_ENDS = Date.parse("2027-01-03T00:00:00+05:30");
+    const OFFER_ENDS = Date.parse("2027-01-01T00:00:00+05:30");
     const strips = document.querySelectorAll("[data-offer]");
     function tick() {
         const left = Math.floor((OFFER_ENDS - Date.now()) / 1000);
         strips.forEach(function (el) {
             el.hidden = left <= 0;
-            const d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600);
+            const h = Math.floor(left / 3600);
             const m = Math.floor(left % 3600 / 60), s = left % 60;
             el.querySelector(".offer-left").textContent =
-                "बचा समय: " + (d ? d + " दिन " : "") + h + " घंटे " + m + " मिनट " + s + " सेकंड";
+                h + " HOURS " + m + " MIN " + s + " SEC LEFT";
         });
         if (left <= 0) { clearInterval(timer); }
     }
