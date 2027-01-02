@@ -12,6 +12,7 @@
    Justice, Integrity & Excellence
    ========================================================= */
 
+import { debounce } from "./debounce.js";
 import { auth } from "./firebase-config.js";
 
 import { verifyStaffAccess } from "./auth.js";
@@ -2334,10 +2335,10 @@ function bindEvents() {
         }
     });
 
-    $("documentSearch").addEventListener("input", () => {
+    $("documentSearch").addEventListener("input", debounce(() => {
         state.page = 1;
         renderDirectory();
-    });
+    }));
 
     [
         "categoryFilter",
@@ -2353,7 +2354,7 @@ function bindEvents() {
 
     $("archivedDocumentSearch").addEventListener(
         "input",
-        renderArchived
+        debounce(renderArchived)
     );
 
     bindDropZone();

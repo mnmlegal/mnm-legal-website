@@ -7,6 +7,7 @@
    Justice, Integrity & Excellence
    ========================================================= */
 
+import { debounce } from "./debounce.js";
 import { auth } from "./firebase-config.js";
 
 import { verifyStaffAccess } from "./auth.js";
@@ -2653,7 +2654,9 @@ function bindEvents() {
                 id === "calendarSearch"
                     ? "input"
                     : "change",
-                runAction(() => renderAll())
+                id === "calendarSearch"
+                    ? debounce(runAction(() => renderAll()))
+                    : runAction(() => renderAll())
             );
         });
 

@@ -1311,45 +1311,61 @@ export async function fetchCasesByClient(
         });
 
 
-        // Sequential reads avoid unbounded parallel requests.
+        // Read in small parallel groups: quick, but never unbounded.
 
-        for (const record of allCases) {
+        const remaining = allCases.filter(
 
-            if (records.has(record.id)) continue;
+            record => !records.has(record.id)
+
+        );
+
+        for (let i = 0; i < remaining.length; i += 20) {
 
             assertSession(admin.uid);
 
-            const association = await getDocFromServer(
+            const group = remaining.slice(i, i + 20);
 
-                childRef(
+            const associations = await Promise.all(
 
-                    record.id,
+                group.map(record => getDocFromServer(
 
-                    CASE_CONFIG.linkedClientCollection,
+                    childRef(
 
-                    id
+                        record.id,
 
-                )
+                        CASE_CONFIG.linkedClientCollection,
+
+                        id
+
+                    )
+
+                ))
 
             );
 
-            if (
-                association.exists() &&
-                association.data().active === true
-            ) {
+            associations.forEach((association, index) => {
 
-                records.set(record.id, {
+                if (
+                    association.exists() &&
+                    association.data().active === true
+                ) {
 
-                    ...record,
+                    const record = group[index];
 
-                    associationType: "additional",
+                    records.set(record.id, {
 
-                    associationCapacity:
-                        association.data().capacity
+                        ...record,
 
-                });
+                        associationType: "additional",
 
-            }
+                        associationCapacity:
+                            association.data().capacity
+
+                    });
+
+                }
+
+            });
 
         }
 

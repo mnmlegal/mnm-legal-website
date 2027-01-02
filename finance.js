@@ -10,6 +10,7 @@
 
 import * as Cloud from "./finance-cloud.js";
 import { calculateInvoiceReconciliation } from "./invoice-cloud.js";
+import { debounce } from "./debounce.js";
 import { auth } from "./firebase-config.js";
 import { verifyStaffAccess } from "./auth.js";
 
@@ -2185,7 +2186,7 @@ function bindEvents() {
 
     $("invoiceSearch").addEventListener(
         "input",
-        renderInvoices
+        debounce(renderInvoices)
     );
 
     $("invoiceLinkClient").addEventListener("change", () => {

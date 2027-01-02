@@ -22,10 +22,22 @@
         days: [],
         date: null,
         slot: null,          // { ts, time, long }
+        attempt: null,       // { key, id } of the order request being tried
         pending: null        // last order, reused if the same slot is retried
     };
 
     /* ---------- helpers ---------- */
+
+    function timeoutSignal(ms) {
+        return typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(ms) : undefined;
+    }
+
+    /* One id per attempt. Sending the same id again returns the same order,
+       so a double tap or a retry on a weak network never makes two. */
+    function newRequestId() {
+        return crypto.randomUUID ? crypto.randomUUID()
+            : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     async function call(path, body) {
         let response;
@@ -33,7 +45,8 @@
             response = await fetch(API + path, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body || {})
+                body: JSON.stringify(body || {}),
+                signal: timeoutSignal(path.endsWith("/verify") ? 60000 : 25000)
             });
         } catch {
             throw Object.assign(new Error("Could not connect. Please check your internet and try again."), { status: 0 });
@@ -411,6 +424,12 @@
             openCheckout(state.pending.order, brief);
             return;
         }
+
+        const attemptKey = JSON.stringify(fields);
+        if (!state.attempt || state.attempt.key !== attemptKey) {
+            state.attempt = { key: attemptKey, id: newRequestId() };
+        }
+        fields.requestId = state.attempt.id;
 
         const btn = $("payBtn");
         btn.disabled = true;

@@ -10,6 +10,8 @@
    Justice, Integrity & Excellence
    ========================================================= */
 
+import { debounce } from "./debounce.js";
+
 import {
     createCloudInvoice,
     syncNewInvoiceReceipt,
@@ -2256,7 +2258,7 @@ function bindEvents() {
 
     $("invoiceSearch").addEventListener(
         "input",
-        safeAction(renderSavedInvoices)
+        debounce(safeAction(renderSavedInvoices))
     );
 
     for (const id of [
