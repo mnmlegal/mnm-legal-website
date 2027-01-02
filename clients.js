@@ -13,6 +13,8 @@
    Justice, Integrity & Excellence
    ========================================================= */
 
+import { debounce } from "./debounce.js";
+
 import {
     auth
 } from "./firebase-config.js";
@@ -3863,13 +3865,13 @@ function bindApplicationEvents() {
 
         "input",
 
-        () => {
+        debounce(() => {
 
             state.currentPage = 1;
 
             renderDirectory();
 
-        }
+        })
 
     );
 

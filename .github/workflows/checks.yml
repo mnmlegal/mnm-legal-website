@@ -1,0 +1,88 @@
+name: Tests and live check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/check-site.mjs
+
+  live-check:
+    # After an update goes live: open the real service. If it stays down,
+    # undo the update. An undo is never undone again.
+    if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Revert')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: live-check
+    permissions:
+      contents: write
+      checks: read
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Wait until the update is live
+        id: deploy
+        run: |
+          for i in $(seq 1 40); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '[.statuses[] | select(.context | startswith("Vercel"))][0].state // empty')
+            echo "deploy: ${state:-not started}"
+            case "$state" in
+              success) echo "live=yes" >> "$GITHUB_OUTPUT"; exit 0 ;;
+              failure|error|cancelled|timed_out)
+                echo "The update was not published; the earlier version is still live."; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "No deploy result after 10 minutes. Nothing was changed."; exit 1
+
+      - name: Open the live service
+        id: health
+        run: |
+          # Only "not found", server errors and no answer count as down.
+          # A 403/429 means this checker was refused, not that the site is down.
+          for i in $(seq 1 10); do
+            down=0
+            for url in "https://mnmlegals.com/" "https://mnmlegals.com/shop.html" "https://mnmlegals.com/consultation.html" "https://mnmlegals.com/login.html"; do
+              code=$(curl -sL -m 20 -o /dev/null -w '%{http_code}' "$url" || true)
+              echo "$code $url"
+              case "$code" in 000|404|5*) down=1 ;; esac
+            done
+            if [ "$down" = 0 ]; then echo "down=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 30
+          done
+          echo "down=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Undo the update
+        if: steps.health.outputs.down == 'yes'
+        run: |
+          git fetch -q origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "A newer update exists. Nothing was undone."; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse -q --verify HEAD^2 >/dev/null; then
+            git revert --no-edit -m 1 HEAD
+          else
+            git revert --no-edit HEAD
+          fi
+          git push origin HEAD:main
+          echo "::error::The live service was down, so this update was undone."
+          exit 1

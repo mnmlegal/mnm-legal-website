@@ -1526,20 +1526,30 @@ export async function fetchDocumentCases(clientId = "") {
 
     const cases = [];
 
-    for (const item of snapshot.docs) {
+    const open = snapshot.docs.filter(
+
+        item => item.data().status !== "archived"
+
+    );
+
+    // Cases of other clients may still be linked to this client.
+    // Check them in small parallel groups: quick, but never unbounded.
+
+    const linked = new Set();
+
+    const unmatched = clientId
+        ? open.filter(item => item.data().clientId !== clientId)
+        : [];
+
+    for (let i = 0; i < unmatched.length; i += 20) {
 
         assertSession(admin.uid);
 
-        const record = item.data();
+        const group = unmatched.slice(i, i + 20);
 
-        if (record.status === "archived") continue;
+        const links = await Promise.all(
 
-        let eligible = !clientId ||
-            record.clientId === clientId;
-
-        if (!eligible && clientId) {
-
-            const link = await getDocFromServer(
+            group.map(item => getDocFromServer(
 
                 doc(
                     db,
@@ -1549,12 +1559,29 @@ export async function fetchDocumentCases(clientId = "") {
                     clientId
                 )
 
-            );
+            ))
 
-            eligible = link.exists() &&
-                link.data().active === true;
+        );
 
-        }
+        links.forEach((link, index) => {
+
+            if (link.exists() && link.data().active === true) {
+
+                linked.add(group[index].id);
+
+            }
+
+        });
+
+    }
+
+    for (const item of open) {
+
+        const record = item.data();
+
+        const eligible = !clientId ||
+            record.clientId === clientId ||
+            linked.has(item.id);
 
         if (eligible) {
 

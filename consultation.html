@@ -56,6 +56,11 @@
         .done-list dt{font-weight:700;color:var(--navy)}
         .done-list dd{margin:0}
         .done-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+        .skel{display:block;border-radius:6px;background:linear-gradient(90deg,#ece7dc 25%,#f7f4ee 50%,#ece7dc 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+        .skel-date{flex:0 0 72px;height:83px}
+        .skel-time{height:46px}
+        @keyframes skel{to{background-position:-200% 0}}
+        .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
         .btn[hidden]{display:none}
         .btn-wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}
         .btn-wa:hover{background:#176e3c;color:#fff}
@@ -200,14 +205,25 @@
                         <div class="book-step">
                             <h2><span>2</span> Date</h2>
                             <div class="date-row" id="dates" role="radiogroup" aria-label="Date">
-                                <p class="book-muted">Loading available dates…</p>
+                                <span class="sr-only" role="status">Loading available dates…</span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
+                                <span class="skel skel-date" aria-hidden="true"></span>
                             </div>
                         </div>
 
                         <div class="book-step">
                             <h2><span>3</span> Time (IST)</h2>
                             <div class="time-grid" id="times" role="radiogroup" aria-label="Time">
-                                <p class="book-muted">Select a date first.</p>
+                                <span class="skel skel-time" aria-hidden="true"></span>
+                                <span class="skel skel-time" aria-hidden="true"></span>
+                                <span class="skel skel-time" aria-hidden="true"></span>
+                                <span class="skel skel-time" aria-hidden="true"></span>
+                                <span class="skel skel-time" aria-hidden="true"></span>
+                                <span class="skel skel-time" aria-hidden="true"></span>
                             </div>
                         </div>
 
@@ -328,7 +344,7 @@
                 <div>
 
                     <img class="footer-logo"
-                         src="/images/logo.png"
+                         src="/images/logo.png" width="768" height="512"
                          alt="MNM Legal Associates"
                          loading="lazy">
 

@@ -12,6 +12,7 @@
    Justice, Integrity & Excellence
    ========================================================= */
 
+import { debounce } from "./debounce.js";
 import { auth } from "./firebase-config.js";
 import { verifyStaffAccess } from "./auth.js";
 import * as cloud from "./cases-cloud.js";
@@ -2953,10 +2954,10 @@ function bindEvents() {
         navigate("directory");
     });
 
-    bind("caseSearch", "input", () => {
+    bind("caseSearch", "input", debounce(() => {
         state.page = 1;
         renderDirectory();
-    });
+    }));
 
     [
         "caseStatusFilter",
@@ -3005,7 +3006,7 @@ function bindEvents() {
         bind(id, "change", renderHearings);
     });
 
-    bind("hearingSearch", "input", renderHearings);
+    bind("hearingSearch", "input", debounce(renderHearings));
 
     bind("addProceedingButton", "click", openProceedingDialog);
     bind("proceedingForm", "submit", saveProceeding);
@@ -3025,7 +3026,7 @@ function bindEvents() {
         bind(id, "change", renderAllTasks);
     });
 
-    bind("taskSearch", "input", renderAllTasks);
+    bind("taskSearch", "input", debounce(renderAllTasks));
 
     bind("linkClientButton", "click", openLinkDialog);
     bind("linkClientForm", "submit", saveLinkedClient);

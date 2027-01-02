@@ -45,8 +45,14 @@
     const couponApply = $("couponApply");
     const couponMessage = $("couponMessage");
     let appliedCoupon = "";
+    let attempt = null;         // { key, id } of the order request being tried
 
-    const LIST_PRICE = 4900;   // display only; the Worker sets the real charge
+    const newRequestId = () => crypto.randomUUID
+        ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)),
+            (b) => b.toString(16).padStart(2, "0")).join("");
+
+    const LIST_PRICE = 1900;   // display only; the Worker sets the real charge
     const rupees = (paise) => "\u20B9" + Math.round(paise / 100);
 
 
@@ -72,7 +78,10 @@
             response = await fetch(SHOP_API + path, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body)
+                body: JSON.stringify(body),
+                signal: typeof AbortSignal.timeout === "function"
+                    ? AbortSignal.timeout(path === "/api/verify" || path === "/api/recover" ? 60000 : 25000)
+                    : undefined
             });
         } catch (error) {
             const networkError = new Error("network");
@@ -223,9 +232,15 @@
         say(message, "");
         busy(submitButton, true, submitLabel, "Starting payment…");
 
+        // Same details = same id, so a retry returns the same order, not a second one.
+        const attemptKey = JSON.stringify(data);
+        if (!attempt || attempt.key !== attemptKey) {
+            attempt = { key: attemptKey, id: newRequestId() };
+        }
+
         let order;
         try {
-            order = await api("/api/order", data);
+            order = await api("/api/order", { ...data, requestId: attempt.id });
             showPrice(order.amount);
         } catch (error) {
             busy(submitButton, false, submitLabel);

@@ -602,7 +602,7 @@ html {
             rgba(10, 20, 34, .96),
             rgba(16, 29, 48, .65)
         ),
-        url("/images/hero-bg.jpg")
+        url("/images/hero-bg.webp")
         center / cover no-repeat,
         var(--navy);
 }
@@ -2737,4 +2737,23 @@ footer a:hover,
 .nav-links a.shop-nav-link {
     color: var(--gold, #c3a16b);
     font-weight: 700;
+}
+
+
+/* ==========================================================
+   SMOOTH PAGE TRANSITIONS
+   Browsers without support simply load the page normally.
+========================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: .18s;
+    }
+
 }
